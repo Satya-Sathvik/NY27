@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T12:00:00.000Z",
+  "title": "Design System: New Year 2027 — Midnight Champagne & Starlight",
+  "extensions": {
+    "colorMeta": {
+      "night-950": { "role": "neutral", "displayName": "Midnight", "canonical": "#080c1c", "oklch": "oklch(16.0% 0.035 271.1)", "tonalRamp": ["#080b13", "#202430", "#3a3f4f", "#575d70", "#767d92", "#989eb1", "#bec4d4", "#e9eefc"] },
+      "night-900": { "role": "neutral", "displayName": "Night 900", "canonical": "#0f1633", "oklch": "oklch(21.2% 0.058 270.6)", "tonalRamp": ["#060a19", "#1d2337", "#363f59", "#525c7c", "#717c9f", "#939dbd", "#bac3df", "#e6eeff"] },
+      "night-800": { "role": "neutral", "displayName": "Night 800 (reserved)", "canonical": "#1a234a", "oklch": "oklch(27.1% 0.073 271.1)", "tonalRamp": ["#06091c", "#1b223c", "#343e5f", "#4f5b84", "#6e7ba7", "#909dc5", "#b7c3e6", "#e4eeff"] },
+      "night-700": { "role": "neutral", "displayName": "Night 700", "canonical": "#26305e", "oklch": "oklch(32.6% 0.082 271.9)", "tonalRamp": ["#05091e", "#1b223f", "#333d63", "#4e5b89", "#6d7aad", "#8f9cca", "#b7c3eb", "#e3edff"] },
+      "night-500": { "role": "neutral", "displayName": "Night 500 (reserved)", "canonical": "#3b4785", "oklch": "oklch(42.0% 0.104 272.9)", "tonalRamp": ["#050723", "#192046", "#313b6b", "#4c5993", "#6a79b8", "#8c9bd5", "#b4c2f4", "#e1edff"] },
+      "starlight": { "role": "neutral", "displayName": "Starlight", "canonical": "#fbf8f1", "oklch": "oklch(98.0% 0.010 87.5)", "tonalRamp": ["#0c0b09", "#252420", "#41403b", "#605d58", "#807d77", "#a09e99", "#c6c4bf", "#f0eeea"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#f6f1e7", "oklch": "oklch(95.9% 0.014 84.6)", "tonalRamp": ["#0d0b08", "#26241f", "#433f39", "#615d55", "#817d74", "#a29e96", "#c7c4bd", "#f1eee8"] },
+      "ink-dim": { "role": "neutral", "displayName": "Dusk Ink", "canonical": "#cfc8da", "oklch": "oklch(84.4% 0.026 303.4)", "tonalRamp": ["#0c0a10", "#26222b", "#423d49", "#605b69", "#807a8a", "#a19baa", "#c6c1ce", "#f0ecf7"] },
+      "ink-faint": { "role": "neutral", "displayName": "Faint Ink", "canonical": "#9d95b0", "oklch": "oklch(68.6% 0.040 298.9)", "tonalRamp": ["#0c0913", "#262130", "#423c4f", "#605970", "#807991", "#a19ab1", "#c6c0d4", "#f0ebfc"] },
+      "gold": { "role": "primary", "displayName": "Champagne Gold", "canonical": "#ffd86b", "oklch": "oklch(89.4% 0.135 89.8)", "tonalRamp": ["#170700", "#351f00", "#563b00", "#795800", "#9b7800", "#ba9b43", "#dcc27b", "#ffedb4"] },
+      "gold-deep": { "role": "primary", "displayName": "Deep Champagne (reserved)", "canonical": "#f2b84a", "oklch": "oklch(81.6% 0.141 80.3)", "tonalRamp": ["#1b0400", "#3b1b00", "#5e3600", "#835200", "#a67200", "#c4963e", "#e6bd78", "#ffeab2"] },
+      "champagne-line": { "role": "secondary", "displayName": "Champagne Line", "canonical": "#f0d6a0", "oklch": "oklch(88.5% 0.075 85.1)", "tonalRamp": ["#130900", "#2f2201", "#4e3d15", "#705a2c", "#917a49", "#b09c71", "#d4c29d", "#fcedcf"] },
+      "amber": { "role": "secondary", "displayName": "Spark Amber", "canonical": "#ff9f5a", "oklch": "oklch(78.7% 0.142 54.6)", "tonalRamp": ["#210000", "#451000", "#6b2900", "#934400", "#b9631a", "#d78952", "#f7b385", "#ffe1bc"] },
+      "white-gold": { "role": "secondary", "displayName": "White Gold", "canonical": "#fff4d6", "oklch": "oklch(96.8% 0.041 90.2)", "tonalRamp": ["#0f0b02", "#292414", "#463f2c", "#665d45", "#867d63", "#a69e87", "#cbc4b0", "#f4eede"] },
+      "silver": { "role": "secondary", "displayName": "Silver", "canonical": "#d6e2ff", "oklch": "oklch(91.3% 0.042 267.7)", "tonalRamp": ["#070b15", "#1e2432", "#383f52", "#545d74", "#737d96", "#959eb5", "#bcc4d8", "#e7eeff"] },
+      "rose-gold": { "role": "secondary", "displayName": "Rose Gold", "canonical": "#ffbe9e", "oklch": "oklch(85.3% 0.087 47.3)", "tonalRamp": ["#1b0400", "#3b1a07", "#5d331d", "#824f34", "#a66e51", "#c59177", "#e6b9a3", "#ffe5d3"] },
+      "alert": { "role": "neutral", "displayName": "Coral", "canonical": "#ff8e7a", "oklch": "oklch(76.4% 0.141 31.1)", "tonalRamp": ["#230000", "#480702", "#6f2116", "#993b2c", "#c05a49", "#de8171", "#feac9d", "#ffdcce"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Maker h1 \"Ring in 2027\" only (Bodoni Moda 600, 2.75rem)." },
+      "display-sm": { "displayName": "Display (sm+)", "purpose": "The same h1 at 3.3rem from 640px." },
+      "headline": { "displayName": "Headline", "purpose": "Faded or missing greeting h1." },
+      "panel-title": { "displayName": "Panel Title", "purpose": "Drawer panels: post message, feedback." },
+      "title": { "displayName": "Title", "purpose": "Step labels." },
+      "field": { "displayName": "Field", "purpose": "Name and sender values." },
+      "wish": { "displayName": "Wish", "purpose": "Wish textarea." },
+      "body": { "displayName": "Body", "purpose": "Intro line, about 32ch." },
+      "label": { "displayName": "Label", "purpose": "Helper notes, counters, error notes." },
+      "maker": { "displayName": "Maker's Mark", "purpose": "\"Made with love by Interioring\"." },
+      "tile": { "displayName": "Share Label", "purpose": "Share-action labels." },
+      "numeral": { "displayName": "Step Numeral", "purpose": "Bodoni numerals in step rings." },
+      "wordmark": { "displayName": "Interioring Wordmark", "purpose": "The word Interioring, 760 weight, 112% width." }
+    },
+    "fonts": {
+      "display": "Bodoni Moda (self-hosted, roman + italic, 400–900, Latin only)",
+      "ui": "Anek Latin (Interioring's face, variable 100–800, width 75–125%)",
+      "fallback": "Eczar (Latin, Latin-ext, Devanagari subsets) for Devanagari names"
+    },
+    "shadows": [
+      { "name": "flame-lift", "value": "0 10px 30px -10px rgba(255,216,107,0.55), 0 2px 6px rgba(2,4,14,0.45)", "purpose": "Flame button; hover deepens to 0 14px 36px -10px rgba(255,216,107,0.7)." },
+      { "name": "ring-hover-glow", "value": "0 8px 22px -12px rgba(255,216,107,0.55)", "purpose": "Ring buttons and chips on hover; selected chip holds it at 0.7." },
+      { "name": "champagne-ring", "value": "inset 0 0 0 1.5px color-mix(in srgb, #f0d6a0 42%, transparent)", "purpose": "Stroke of ring buttons, chips, resting numerals, message tiles (not elevation)." },
+      { "name": "active-numeral", "value": "inset 0 0 0 1.5px var(--color-gold), 0 0 14px -2px color-mix(in srgb, var(--color-gold) 45%, transparent)", "purpose": "The step being worked on." },
+      { "name": "toast-drop", "value": "0 8px 24px -6px rgba(0,0,0,0.5)", "purpose": "Transient starlight toast." }
+    ],
+    "motion": [
+      { "name": "ease-spring", "value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "Pills, chips and share actions, 300ms; press 0.97 in 100ms. Intentional (springy controls were asked for)." },
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "rise-in (1s, 16px, blur 5px, staggered 120/200/280/360ms), swap-in (0.6s), share drawer (700ms), field focus sweep (700ms)." },
+      { "name": "glint", "value": "6s ease-out-expo, 2.2s delay, infinite", "purpose": "The one glint, flame button only; hidden under reduced motion." },
+      { "name": "midnight-timeline", "value": "14s", "purpose": "Dial 0.45–2.3, bead 3.6–5.6, roll 5.3–5.72, midnight 5.6, chime to 7.1, bursts 5.85–12.45, name 8.0–9.2, wish 9.1–10.2, sender 10.1–10.8, closing 11.7–12.8. Actions at 11.8, skip to 11.4." },
+      { "name": "reduced-motion", "value": "still frame at 10.9s", "purpose": "CSS animations and transitions collapse to 0.01ms; the player shows stills." }
+    ],
+    "breakpoints": [
+      { "name": "feedback-long", "value": "380px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" }
+    ],
+    "canvas": { "logicalFrame": "1080x1920", "durationSeconds": 14, "midnight": 5.6, "stageSettle": 3.3, "stillFrame": 10.9 },
+    "scopedVariants": [
+      { "selector": "html.diwali", "file": "src/greeting/diwali.css", "purpose": "Old Diwali 2026 greeting links until they expire: red-oxide grounds, rice powder, flame gold #ffc95c, Eczar display, no glint." },
+      { "selector": "html.ny-night", "file": "src/newyear/film/film.css", "purpose": "The separate /new-year room-film maker: graphite grounds, champagne #f0d08c, Eczar display." }
+    ],
+    "bindingCopy": {
+      "makersMark": "Made with love by Interioring",
+      "primaryAction": "Light up 2027",
+      "closing": ["Happy New Year 2027", "May your lives and homes shine brighter.", "Interioring"],
+      "senderSignature": "With love, <name> (optional)",
+      "musicToggle": "Play with music"
+    }
+  },
+  "components": [
+    {
+      "name": "Flame Button",
+      "kind": "button",
+      "refersTo": "button-flame",
+      "description": "The single lit action on a screen, with the glint.",
+      "html": "<button class=\"ds-btn-flame\">Light up 2027</button>",
+      "css": ".ds-btn-flame { font-family: 'Anek Latin', system-ui, sans-serif; position:relative; overflow:hidden; isolation:isolate; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:56px; padding:0 28px; font-size:1.06rem; font-weight:600; border:none; border-radius:9999px; background:var(--color-gold,#ffd86b); color:var(--color-night-950,#080c1c); box-shadow:0 10px 30px -10px rgba(255,216,107,0.55),0 2px 6px rgba(2,4,14,0.45); transition:transform .3s cubic-bezier(0.34,1.56,0.64,1), background-color .3s cubic-bezier(0.34,1.56,0.64,1), box-shadow .3s cubic-bezier(0.34,1.56,0.64,1); cursor:pointer; } .ds-btn-flame::after { content:''; position:absolute; inset:-10% auto -10% 0; width:34%; background:linear-gradient(100deg,transparent,rgba(255,255,255,0.6) 50%,transparent); transform:translateX(-120%) skewX(-20deg); animation:ds-glint 6s cubic-bezier(0.16,1,0.3,1) 2.2s infinite; z-index:-1; pointer-events:none; } @keyframes ds-glint { 0% { transform:translateX(-120%) skewX(-20deg); } 22%,100% { transform:translateX(420%) skewX(-20deg); } } .ds-btn-flame:hover { background:#ffe08a; transform:scale(1.015); box-shadow:0 14px 36px -10px rgba(255,216,107,0.7),0 2px 6px rgba(2,4,14,0.45); } .ds-btn-flame:active { transform:scale(0.97); transition-duration:.1s; } .ds-btn-flame:focus-visible { outline:2px solid var(--color-gold,#ffd86b); outline-offset:3px; }"
+    },
+    {
+      "name": "Ring Button",
+      "kind": "button",
+      "refersTo": "button-ring",
+      "description": "Secondary action drawn as a champagne ring on the sky.",
+      "html": "<button class=\"ds-btn-ring\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>Another wish</button>",
+      "css": ".ds-btn-ring { font-family: 'Anek Latin', system-ui, sans-serif; display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:0 20px; font-size:0.98rem; font-weight:600; border:none; border-radius:9999px; background:rgba(15,22,51,0.4); color:var(--color-ink,#f6f1e7); box-shadow:inset 0 0 0 1.5px rgba(240,214,160,0.42); transition:transform .3s cubic-bezier(0.34,1.56,0.64,1), background-color .3s, color .3s, box-shadow .3s; cursor:pointer; } .ds-btn-ring:hover { background:rgba(38,48,94,0.7); color:var(--color-starlight,#fbf8f1); transform:scale(1.03); box-shadow:inset 0 0 0 1.5px rgba(240,214,160,0.42), 0 8px 22px -12px rgba(255,216,107,0.55); } .ds-btn-ring:active { transform:scale(0.97); transition-duration:.1s; } .ds-btn-ring:focus-visible { outline:2px solid var(--color-gold,#ffd86b); outline-offset:3px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Text-only tertiary action.",
+      "html": "<button class=\"ds-btn-quiet\">Start from blank</button>",
+      "css": ".ds-btn-quiet { font-family: 'Anek Latin', system-ui, sans-serif; min-height:44px; padding:0 12px; font-size:0.95rem; font-weight:600; border:none; background:none; border-radius:9999px; color:var(--color-ink-dim,#cfc8da); text-underline-offset:4px; cursor:pointer; transition:color .3s; } .ds-btn-quiet:hover { color:var(--color-starlight,#fbf8f1); text-decoration:underline; } .ds-btn-quiet:focus-visible { outline:2px solid var(--color-gold,#ffd86b); outline-offset:3px; }"
+    },
+    {
+      "name": "Star-edge Field",
+      "kind": "input",
+      "refersTo": "field-star-edge",
+      "description": "Boxless field edged by starlight dots; gold dots sweep in on focus, coral when invalid.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Their name</span><span class=\"ds-field-edge\"><input placeholder=\"Amma, Rohan, the Sharma family…\"></span></label>",
+      "css": ".ds-field { font-family: 'Anek Latin', system-ui, sans-serif; display:block; color:var(--color-ink,#f6f1e7); } .ds-field-label { display:block; font-size:1.08rem; font-weight:600; margin-bottom:8px; } .ds-field-edge { position:relative; display:block; padding-bottom:8px; background-image:radial-gradient(circle, rgba(251,248,241,0.62) 1.3px, transparent 1.8px); background-size:10px 4px; background-repeat:repeat-x; background-position:0 100%; } .ds-field-edge::after { content:''; position:absolute; inset:auto 0 0 0; height:4px; background-image:radial-gradient(circle, var(--color-gold,#ffd86b) 1.6px, transparent 2.1px); background-size:10px 4px; background-repeat:repeat-x; clip-path:inset(0 100% 0 0); filter:drop-shadow(0 0 3px rgba(255,216,107,0.7)); transition:clip-path .7s cubic-bezier(0.16,1,0.3,1); pointer-events:none; } .ds-field-edge:focus-within::after { clip-path:inset(0 0 0 0); } .ds-field input { font-family: 'Anek Latin', system-ui, sans-serif; width:100%; border:none; background:transparent; font-size:1.35rem; font-weight:500; color:var(--color-starlight,#fbf8f1); caret-color:var(--color-gold,#ffd86b); outline:none; } .ds-field input::placeholder { color:var(--color-ink-faint,#9d95b0); }"
+    },
+    {
+      "name": "Wish Style Chip",
+      "kind": "chip",
+      "refersTo": "chip-style",
+      "description": "Springy radio pill; selected is a starlight fill, never gold.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-checked=\"true\">Warm</button><button class=\"ds-chip\">Cheerful</button><button class=\"ds-chip\">Family</button></div>",
+      "css": ".ds-chips { display:flex; gap:8px; } .ds-chip { font-family: 'Anek Latin', system-ui, sans-serif; min-height:44px; padding:0 16px; font-size:0.95rem; font-weight:500; border:none; border-radius:9999px; background:transparent; color:var(--color-ink-dim,#cfc8da); box-shadow:inset 0 0 0 1.5px rgba(240,214,160,0.42); cursor:pointer; transition:transform .3s cubic-bezier(0.34,1.56,0.64,1), background-color .3s, color .3s, box-shadow .3s; } .ds-chip:hover { color:var(--color-starlight,#fbf8f1); transform:scale(1.05); box-shadow:inset 0 0 0 1.5px rgba(240,214,160,0.42), 0 8px 20px -12px rgba(255,216,107,0.6); } .ds-chip:active { transform:scale(0.95); transition-duration:.1s; } .ds-chip[aria-checked=\"true\"] { background:var(--color-starlight,#fbf8f1); color:var(--color-night-950,#080c1c); box-shadow:0 8px 22px -12px rgba(255,216,107,0.7); } .ds-chip:focus-visible { outline:2px solid var(--color-gold,#ffd86b); outline-offset:3px; }"
+    },
+    {
+      "name": "Step Number",
+      "kind": "custom",
+      "refersTo": "step-number",
+      "description": "Bodoni numeral in a champagne ring; lit gold for the step being worked on.",
+      "html": "<span class=\"ds-step ds-step-active\">1</span> <span class=\"ds-step\">2</span> <span class=\"ds-step\">3</span>",
+      "css": ".ds-step { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:9999px; font-family:'Bodoni Moda', Eczar, Georgia, serif; font-size:0.95rem; font-weight:600; line-height:1; color:var(--color-ink-dim,#cfc8da); box-shadow:inset 0 0 0 1.5px rgba(240,214,160,0.42); transition:box-shadow .5s; } .ds-step-active { color:var(--color-gold,#ffd86b); box-shadow:inset 0 0 0 1.5px var(--color-gold,#ffd86b), 0 0 14px -2px rgba(255,216,107,0.45); }"
+    },
+    {
+      "name": "Share Action",
+      "kind": "custom",
+      "refersTo": "share-action",
+      "description": "Icon-over-label tile in the share drawer; springs up with a wash on hover.",
+      "html": "<button class=\"ds-share\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/></svg><span>Download video</span></button>",
+      "css": ".ds-share { font-family: 'Anek Latin', system-ui, sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:64px; min-width:80px; padding:0 4px; border:none; border-radius:16px; background:transparent; color:var(--color-ink-dim,#cfc8da); font-size:0.76rem; font-weight:500; line-height:1.25; cursor:pointer; transition:transform .3s cubic-bezier(0.34,1.56,0.64,1), background-color .3s, color .3s; } .ds-share:hover { background:rgba(38,48,94,0.6); color:var(--color-starlight,#fbf8f1); transform:translateY(-2px); } .ds-share:active { transform:scale(0.95); transition-duration:.1s; } .ds-share:focus-visible { outline:2px solid var(--color-gold,#ffd86b); outline-offset:3px; }"
+    },
+    {
+      "name": "Export Progress",
+      "kind": "custom",
+      "description": "A starlight dot line lighting champagne as the video renders.",
+      "html": "<div class=\"ds-progress\"><div class=\"ds-progress-head\"><span>Drawing your video</span><span class=\"ds-progress-pct\">42%</span></div><div class=\"ds-progress-track\"><div class=\"ds-progress-fill\" style=\"width:42%\"></div></div></div>",
+      "css": ".ds-progress { font-family: 'Anek Latin', system-ui, sans-serif; color:var(--color-ink,#f6f1e7); } .ds-progress-head { display:flex; justify-content:space-between; align-items:baseline; font-size:0.95rem; font-weight:600; margin-bottom:8px; } .ds-progress-pct { color:var(--color-gold,#ffd86b); font-variant-numeric:tabular-nums; font-weight:400; } .ds-progress-track { position:relative; height:12px; background-image:radial-gradient(circle, rgba(251,248,241,0.28) 1.4px, transparent 1.9px); background-size:10px 12px; } .ds-progress-fill { position:absolute; inset:0 auto 0 0; background-image:radial-gradient(circle, var(--color-gold,#ffd86b) 2px, transparent 2.6px); background-size:10px 12px; filter:drop-shadow(0 0 3px rgba(255,216,107,0.6)); transition:width .2s; }"
+    },
+    {
+      "name": "Maker's Mark",
+      "kind": "custom",
+      "refersTo": "maker-mark",
+      "description": "Discreet 'Made with love by Interioring' link; the shipped MARK_PATH from src/greeting/brand.ts sits before it (the preview shows the wording only).",
+      "html": "<a class=\"ds-maker\" href=\"https://www.interioring.com\">Made with love by <b>Interioring</b></a>",
+      "css": ".ds-maker { font-family: 'Anek Latin', system-ui, sans-serif; font-size:0.82rem; color:var(--color-ink-faint,#9d95b0); text-decoration:none; transition:color .2s; } .ds-maker b { font-weight:760; font-stretch:112%; letter-spacing:-0.025em; } .ds-maker:hover { color:var(--color-ink,#f6f1e7); } .ds-maker:focus-visible { outline:2px solid var(--color-gold,#ffd86b); outline-offset:3px; border-radius:6px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Midnight Clockwork",
+    "overview": "Every screen is a deep midnight-indigo sky with seeded, twinkling stars. In it turns one clockwork star-mandala in fine champagne linework: a 60-tick dial, twelve hour jewels, a twelve-circle rosette and \"2027\" at its heart. The greeting is the last minute of 2026 turning over for one name: the hour bead runs the dial, the 6 rolls to a 7, a chime ring breaks outward, fireworks answer, and the recipient's name blooms in champagne gold.\n\nOne canvas renderer (`src/midnight/renderer.ts`) on a 1080×1920 logical frame and one 14-second timeline (`src/midnight/timeline.ts`) draw the maker's live preview, the replay and the exported MP4, so the page shows exactly what gets sent. The DOM sits over that sky as a single centred column: starlight-dotted field edges, champagne-ring controls, one gold action. States draw themselves: export progress is a line of starlight dots lighting champagne; failures are short coral notes.\n\nDensity is low and type is large. Motion is exponential ease-out for things arriving (staggered rise-in, drawer, panel swaps) and a spring for things you press. Ornament comes from the world's own materials (stars, linework, jewels, fireworks); there are no clip-art flutes, balloons, clock emoji or glitter \"2027\".",
+    "keyCharacteristics": [
+      "Full-bleed midnight sky with seeded parallax stars, drawn on canvas.",
+      "One clockwork mandala in champagne linework; fireworks after the stroke of midnight.",
+      "Champagne gold reserved for lit things.",
+      "Bodoni Moda for lettering, Anek Latin (Interioring's face) for UI, Eczar as the Devanagari fallback.",
+      "Fields are starlight-dotted lines; controls are champagne rings, never cards.",
+      "Springy controls, ease-out-expo arrivals, one glint."
+    ],
+    "rules": [
+      { "name": "The Lit Things Rule", "body": "Gold marks only what is lit: the name, the jewels and firework cores, focus, and the single active control. A screen never shows two flame buttons; a selected chip is starlight, not gold.", "section": "colors" },
+      { "name": "The Spark Heat Rule", "body": "Amber, white gold, silver and rose gold are firework pigments. They never fill buttons, text or chrome. Coral is only for errors.", "section": "colors" },
+      { "name": "The Two Voices Rule", "body": "Bodoni Moda writes names, titles and step numerals. Anek Latin writes everything you operate. Never set UI in Bodoni or a greeting name in Anek.", "section": "typography" },
+      { "name": "The Flat Sky Rule", "body": "Nothing is a raised card. Lifts belong to things you press (flame, ring hover) and the transient toast; panels are rings on the sky.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do derive every greeting surface from the one Midnight renderer and timeline, so preview, replay and MP4 stay identical.",
+      "Do keep gold (#ffd86b) for lit things: the name, jewels, firework cores, focus and the one active control.",
+      "Do draw field edges and progress as starlight dot lines and controls as champagne rings.",
+      "Do use the spring easing on pills, chips and share actions, and ease-out-expo for arrivals, the drawer and the field sweep.",
+      "Do keep the glint to the flame button only, and off under reduced motion.",
+      "Do use the official Interioring mark path, filled with one colour, and the copy \"Made with love by Interioring\".",
+      "Do report failures as short coral notes with a working fallback (the link).",
+      "Do keep the Diwali and room-film palettes inside `html.diwali` and `html.ny-night`."
+    ],
+    "donts": [
+      "Don't redraw, approximate, restyle or recolour the Interioring mark beyond a single fill.",
+      "Don't use clip-art flutes, balloons, clock emoji, glitter \"2027\" or any e-card trope.",
+      "Don't put controls on raised cards or frosted panels.",
+      "Don't use amber, white gold, silver or rose gold in UI, or coral for anything but errors.",
+      "Don't show more than one flame button on a screen.",
+      "Don't set UI in Bodoni Moda or a greeting name in Anek Latin."
+    ]
+  }
+}

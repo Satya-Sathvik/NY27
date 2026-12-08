@@ -1,0 +1,342 @@
+@import "tailwindcss";
+
+/* Bodoni Moda for lettering (Owen Earl, OFL), self-hosted. Latin only: names in
+   Devanagari fall through to Eczar, declared below for that script. */
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("/fonts/ny/bodoni-moda.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("/fonts/ny/bodoni-moda-italic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+/* Eczar (Rosetta, OFL): Devanagari names, and the Diwali film still open on old links. */
+@font-face {
+  font-family: "Eczar";
+  src: url("/fonts/eczar-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Eczar";
+  src: url("/fonts/eczar-latin-ext.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Eczar";
+  src: url("/fonts/eczar-devanagari.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+/* Anek Latin: Interioring's own face (EK Type, OFL), for UI and the wordmark. */
+@font-face {
+  font-family: "Anek Latin";
+  src: url("/fonts/anek-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+/*
+ * Midnight Champagne & Starlight. The night sky is the ground; starlight cream is
+ * the ink; champagne gold is kept for lit things: the name, the one active control,
+ * focus. Amber is spark heat, coral is only for errors.
+ */
+@theme {
+  --font-display: "Bodoni Moda", "Eczar", Georgia, serif;
+  --font-ui: "Anek Latin", system-ui, sans-serif;
+
+  --color-night-950: #080c1c;
+  --color-night-900: #0f1633;
+  --color-night-800: #1a234a;
+  --color-night-700: #26305e;
+  --color-night-500: #3b4785;
+  --color-starlight: #fbf8f1;
+  --color-ink: #f6f1e7;
+  --color-ink-dim: #cfc8da;
+  --color-ink-faint: #9d95b0;
+  --color-gold: #ffd86b;
+  --color-gold-deep: #f2b84a;
+  --color-amber: #ff9f5a;
+  --color-alert: #ff8e7a;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root {
+  color-scheme: dark;
+  background: var(--color-night-950);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-night-950);
+  overscroll-behavior: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-gold) 85%, transparent);
+  color: var(--color-night-950);
+}
+
+* {
+  scrollbar-color: color-mix(in srgb, var(--color-starlight) 28%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+a:not([class*="rounded"]):focus-visible {
+  border-radius: 6px;
+}
+
+input,
+textarea {
+  caret-color: var(--color-gold);
+}
+
+/* On phones the maker's main button is pinned to the bottom: keep focused
+   fields scrolled clear of it. */
+@media (max-width: 767.98px) {
+  html {
+    scroll-padding-bottom: 8.5rem;
+  }
+}
+
+/* A row of starlight dots: the edge every field and rule is drawn with. On focus
+   a line of champagne dots sweeps across it from the left; an error turns it coral. */
+.star-edge {
+  position: relative;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--color-starlight) 62%, transparent) 1.3px, transparent 1.8px);
+  background-size: 10px 4px;
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+}
+.star-edge::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background-image: radial-gradient(circle, var(--color-gold) 1.6px, transparent 2.1px);
+  background-size: 10px 4px;
+  background-repeat: repeat-x;
+  clip-path: inset(0 100% 0 0);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-gold) 70%, transparent));
+  transition: clip-path 0.7s var(--ease-out-expo);
+  pointer-events: none;
+}
+.star-edge:focus-within::after,
+.star-edge.is-active::after {
+  clip-path: inset(0 0 0 0);
+}
+.star-edge :is(input, textarea):focus-visible {
+  /* the champagne dots are the focus indicator */
+  outline: none;
+}
+.star-edge.is-invalid {
+  background-image: radial-gradient(circle, var(--color-alert) 1.5px, transparent 2px);
+}
+.star-edge.is-invalid::after {
+  background-image: radial-gradient(circle, var(--color-alert) 1.6px, transparent 2.1px);
+  filter: none;
+}
+
+/* A fine champagne ring: controls are drawn as rings, never as cards. */
+.star-ring {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #f0d6a0 42%, transparent);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+.text-pretty {
+  text-wrap: pretty;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.rise-in {
+  animation: rise-in 1s var(--ease-out-expo) both;
+}
+
+/* A panel taking another's place in the share drawer. */
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.swap-in {
+  animation: swap-in 0.6s var(--ease-out-expo) both;
+}
+
+/* An empty logo well: a ring of starlight dots. */
+.logo-well {
+  background:
+    radial-gradient(circle, transparent 62%, transparent 63%),
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--color-starlight) 55%, transparent) 0deg 3deg, transparent 3deg 12deg);
+  -webkit-mask: radial-gradient(circle, #000 0 calc(100% - 2.5px), #000 calc(100% - 2.5px));
+  box-shadow: inset 0 0 0 999px var(--color-night-900);
+}
+
+/* The one glint: a band of light crosses the main button now and then, quicker on hover. */
+@keyframes glint {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  22%,
+  100% {
+    transform: translateX(420%) skewX(-20deg);
+  }
+}
+.glint {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.glint::after {
+  content: "";
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 34%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.6) 50%, transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: glint 6s var(--ease-out-expo) 2.2s infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+.glint:disabled::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .glint::after {
+    display: none;
+  }
+}
+
+
+.card-studio {
+  position: relative;
+  display: grid;
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  width: min(100%, 77rem);
+  margin-inline: auto;
+  padding: max(1.25rem, env(safe-area-inset-top)) clamp(1rem, 4vw, 3rem) 8rem;
+}
+
+.card-studio-header h1 {
+  font-size: clamp(2.75rem, 6.5vw, 5.5rem);
+  line-height: 1;
+}
+
+.card-studio-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding-block-end: 0.75rem;
+  margin-block-end: clamp(1.5rem, 4vw, 3rem);
+  border-block-end: 1px solid color-mix(in srgb, var(--color-gold), transparent 78%);
+  font-size: 0.9rem;
+}
+
+.card-studio-nav > :first-child {
+  margin-inline-end: auto;
+}
+
+.card-studio-nav > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink-dim);
+}
+
+.card-studio-nav > a:hover {
+  color: var(--color-gold);
+}
+
+.card-studio-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.65rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  border: 1px solid color-mix(in srgb, var(--color-gold), transparent 83%);
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--color-night-900), transparent 9%);
+  box-shadow: 0 24px 70px -38px #000;
+}
+
+.card-studio-stage {
+  border-radius: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold), transparent 82%);
+}
+
+.card-studio footer {
+  margin-block-start: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .card-studio {
+    max-width: 36rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .card-studio {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    padding-block-end: 3rem;
+  }
+
+  .card-studio-header,
+  .card-studio footer {
+    grid-column: 1 / -1;
+  }
+}
