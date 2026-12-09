@@ -11,9 +11,14 @@
     "test": "vitest run",
     "db:migrate:local": "wrangler d1 migrations apply diwali2026 --local",
     "db:migrate:remote": "wrangler d1 migrations apply diwali2026 --remote",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "build:vercel": "node scripts/vercel-build.mjs",
+    "db:migrate:vercel": "node scripts/vercel-db.mjs migrate",
+    "deploy:vercel": "node scripts/vercel-build.mjs && vercel deploy --prebuilt --prod"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@vercel/blob": "^2.9.0",
     "lucide-react": "^1.70.0",
     "mp4-muxer": "^5.2.2",
     "react": "^19.3.1",
@@ -26,6 +31,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.65.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",

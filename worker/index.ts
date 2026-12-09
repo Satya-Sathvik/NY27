@@ -1,5 +1,6 @@
 import { ID_PATTERN, MIDNIGHT_LOOK, greetingPath, isWishStyle, validateGreetingInput, videoFilename, type Greeting } from "../shared/greeting.ts";
 import { parseAgent } from "../shared/agent.ts";
+import { isFilmStyleLook } from "../shared/filmStyles.ts";
 import { authorised, istDay, recordVisit, saveFeedback, stats } from "./analytics.ts";
 import { createLead, listLeads, resolveBranding, serveLogo, teamAuthorised, uploadLogo, type ResolvedBranding } from "./business.ts";
 import { RETENTION_MS, allowed, error, json, newId, readJson, type RateLimiter } from "./http.ts";
@@ -97,7 +98,8 @@ async function getGreeting(env: Env, id: string): Promise<Greeting | null> {
     style: isWishStyle(row.style) ? row.style : "warm",
     seed: row.seed,
     createdAt: row.created_at,
-    ...(row.occasion === "newyear" ? { occasion: "newyear" as const, look: MIDNIGHT_LOOK } : {}),
+    // A business's greeting keeps the film style it chose; every other New Year greeting is the midnight film.
+    ...(row.occasion === "newyear" ? { occasion: "newyear" as const, look: business && isFilmStyleLook(row.look) ? row.look : MIDNIGHT_LOOK } : {}),
   };
 }
 
@@ -126,7 +128,8 @@ async function createGreeting(request: Request, env: Env): Promise<Response> {
     occasion = "newyear";
   }
   if (occasion === "newyear") {
-    look = MIDNIGHT_LOOK;
+    // A business picks one of the film styles in the studio; everyone else gets the midnight film.
+    look = brand && isFilmStyleLook(look) ? look : MIDNIGHT_LOOK;
   }
   const id = newId();
   await env.DB.prepare(

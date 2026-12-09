@@ -1,9 +1,22 @@
 // Makes a greeting's MP4 the way a visitor does: opens /g/<id> in a hidden Chrome
 // and presses "Download video". The site's own exporter renders it, so the file is
 // identical to what the page gives people (same frames, same music).
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { chromium } from "playwright-core";
 
-export const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+/** Google Chrome (Playwright's Chromium lacks the H.264/AAC encoders): CHROME_PATH, or where it installs on a Mac, Windows or Linux. */
+export const CHROME =
+  process.env.CHROME_PATH ??
+  [
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ...[process.env.PROGRAMFILES, process.env["PROGRAMFILES(X86)"], process.env.LOCALAPPDATA]
+      .filter(Boolean)
+      .map((dir) => join(dir, "Google", "Chrome", "Application", "chrome.exe")),
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+  ].find((path) => existsSync(path)) ??
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 export class VideoMaker {
   constructor(base) {

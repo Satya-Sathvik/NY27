@@ -176,12 +176,13 @@ function record(fields) {
 }
 
 async function upload(job) {
-  const wrangler = join(ROOT, "node_modules", ".bin", "wrangler");
-  const args = ["r2", "object", "put", `${opts.bucket}/${job.id}.mp4`, "--file", job.file, "--content-type", "video/mp4", isLocal ? "--local" : "--remote"];
+  // wrangler's own entry point, run by this Node: works the same on a Mac and on Windows (where .bin holds a .cmd)
+  const wrangler = join(ROOT, "node_modules", "wrangler", "bin", "wrangler.js");
+  const args = [wrangler, "r2", "object", "put", `${opts.bucket}/${job.id}.mp4`, "--file", job.file, "--content-type", "video/mp4", isLocal ? "--local" : "--remote"];
   let last;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      await run(wrangler, args, { cwd: ROOT, timeout: 180_000 });
+      await run(process.execPath, args, { cwd: ROOT, timeout: 180_000, windowsHide: true });
       return;
     } catch (err) {
       last = err;

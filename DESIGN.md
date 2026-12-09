@@ -291,9 +291,26 @@ The official Interioring mark (the unaltered `MARK_PATH` from `src/greeting/bran
 ### Midnight Film (signature)
 Seconds: sky 0–1.8; opening title out 0.7–1.4; dial 0.45–2.3, ticks 0.7–2.6, rosette 1.1–3.5, "2026" 2.4–3.3; the hour bead runs the dial 3.6–5.6, quickening; the 6 rolls to 7 at 5.3–5.72; midnight at 5.6 with a chime ring to 7.1; eleven seeded bursts 5.85–12.45 (peony, ring, willow, crackle), all out before 14s; name blooms 8.0–9.2 with a shimmer 8.45–9.75; wish 9.1–10.2; sender 10.1–10.8; gift-first closing 11.7–12.8, then "Happy New Year 2027 / May your lives and homes shine brighter.", the lockup, and in the video only the invitation. The maker preview runs a quicker stage timeline already in 2027, settling at 3.3s, with a quiet idle burst beside the dial every 3.2s. Reduced motion shows the still at 10.9s.
 
+**A business's logo: the spark signature.** In a business's film the logo arrives as a signature written in light:
+- The 2027 breaks into ninety sparks (6.6s in the mandala).
+- They fly out and then home to points on the logo's own edges, tracing it in one sweep (landing by 7.45s).
+- The logo lands on a plate shaped to it: a medallion for a square mark, a long pill for a wordmark, an arch for a stacked logo. The plate is ivory for a dark logo, night blue for a light one, and the logo's own background colour for an opaque one.
+
+The plate's layers, from the back:
+1. A breathing glow in the style's light.
+2. Twelve rays, long and short, that flare and rest at a third.
+3. The plate, filling from its centre, with a faint enamel gradient.
+4. The logo, never cropped.
+5. One diagonal sheen at 8.1s.
+6. The rim: a burnished line, engraved ticks with every fifth longer like the dial's, turning once a minute, and a hairline.
+7. One ring of light outward.
+
+The rim and rays are measured in the plate's size (line +3.6%, ticks +10.7%, hairline +18%), and every colour comes from the style's palette.
+
 ### Scoped exceptions (not the main system)
 - **`html.diwali`** (`src/greeting/diwali.css`): restores the Diwali 2026 palette (red-oxide grounds #140703–#86341f, rice-powder #f4efe4, flame gold #ffc95c, alert #ff9a7a), Eczar as display, a powder ring and no glint, for old Diwali greeting links until they expire. Do not extend it.
 - **`html.ny-night`** (`src/newyear/film/film.css`): the separate `/new-year` room-film maker's graphite-and-champagne look (#080a0f grounds, gold #f0d08c, Eczar display). It belongs to that surface only.
+- **Business film styles' palettes** (`src/midnight/palettes.ts`, 9 Dec 2026): each of the nine styles other than the mandala has its own night, so a business can choose by colour as well as by scene. They are Rosé Bubbly (mauve-rosé sky #26101f–#5a2640, rose-gold name #ffc4b0), Copper & Gilt (#241306–#5c3314, gilt #f6c35a), Neon Skyline (violet #0f0a26–#4a1552, cyan name #4de1ff, pink #ff5fa2), Saffron Dusk (plum to orange #25102c–#86372f, saffron #ffc47a), Aurora Violet (#130a29–#2c1f63, lilac #e3d4ff, aurora mint), Emerald & Ruby (#031a14–#0b3d2e, gold name, ruby #ff4d6d), Crimson & Ivory (#230607–#5a1212, ivory name #fff1e0), Fuchsia Ribbon (#260734–#601270, ribbon gold #ffcf5c) and Moonlit Teal (#05191c–#0f3e42, moonlight #f3ecd2). Each recolours the sky, the words, the fireworks, the confetti and the scene's solids (its doors, pages, box). Each is a dark sky with light words that keep 4.5:1. The mandala and every personal greeting keep the Midnight Champagne colours above. The studio page behind the picker takes the colours of the style being shown.
 
 ## Do's and Don'ts
 

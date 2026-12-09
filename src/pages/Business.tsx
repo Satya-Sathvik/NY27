@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Check, Download, ImagePlus, PencilLine, RefreshCw, Trash2, Upload } from "lucide-react";
-import { LIMITS, MIDNIGHT_LOOK, WISH_STYLES, cleanText, greetingPath, type WishStyle } from "../../shared/greeting.ts";
+import { Check, ChevronLeft, ChevronRight, Download, ImagePlus, PencilLine, RefreshCw, Trash2, Upload } from "lucide-react";
+import { LIMITS, WISH_STYLES, cleanText, greetingPath, type WishStyle } from "../../shared/greeting.ts";
 import { AUDIENCES, BUSINESS_LIMITS, validateLeadInput, type LeadField } from "../../shared/business.ts";
 import { BUSINESS_WISHES } from "../../shared/businessWishes.ts";
+import { DEFAULT_FILM_STYLE, FILM_STYLES, filmStyleLine, filmStyleLook, isFilmStyleId } from "../../shared/filmStyles.ts";
+import { FilmPreview } from "../components/FilmPreview.tsx";
 import { SceneCanvas } from "../components/SceneCanvas.tsx";
 import { Button, MakerMark, StepNumber } from "../components/ui.tsx";
 import { ApiError, createGreeting, createLead, fetchLeads, fetchLeadsCsv, uploadLogo, type Lead, type TeamLead } from "../lib/api.ts";
@@ -20,6 +22,7 @@ import { LOGO_ACCEPT, LogoError, prepareLogo } from "../lib/logoFile.ts";
 import { rememberMine } from "../lib/mine.ts";
 import { navigate } from "../lib/router.ts";
 import { midnightFilm } from "../midnight/film.ts";
+import { nightLook } from "../midnight/ambience.ts";
 
 const SHORT_STYLE: Record<WishStyle, string> = {
   warm: "Warm",
@@ -41,6 +44,7 @@ function loadDraft(team: boolean, lead: Lead | null, fromLink: string): Business
     d = null;
   }
   const draft = d && typeof d.message === "string" && WISH_STYLES.includes(d.style) ? { ...fallback, ...d } : fallback;
+  if (!isFilmStyleId(draft.filmStyle)) draft.filmStyle = DEFAULT_FILM_STYLE;
   // The business's name carries over from the gate until it is changed here.
   if (!draft.displayName) draft.displayName = cleanText(lead?.businessName ?? fromLink, BUSINESS_LIMITS.displayNameMax);
   if (!draft.email && lead?.email) draft.email = lead.email;
@@ -156,13 +160,30 @@ export default function Business({ team = false }: { team?: boolean }) {
       message: draft.message,
       senderName: draft.sender,
       seed: draft.seed,
-      look: MIDNIGHT_LOOK,
+      look: filmStyleLook(draft.filmStyle),
       ...(displayName ? { branding: { businessName: displayName, businessEmail: draft.showEmail ? draft.email : undefined, ...(logoUrl ? { logoUrl } : {}) } } : {}),
     }),
-    [draft.name, draft.message, draft.seed, draft.sender, draft.showEmail, draft.email, displayName, logoUrl],
+    [draft.name, draft.message, draft.seed, draft.sender, draft.showEmail, draft.email, draft.filmStyle, displayName, logoUrl],
+  );
+  // The style picker's film: the greeting as it stands, with stand-ins until a name and a business are typed.
+  const previewData = useMemo(
+    () => ({
+      ...sceneData,
+      recipientName: sceneData.recipientName || AUDIENCES[0],
+      branding: { businessName: displayName || "Your business", ...(sceneData.branding?.businessEmail ? { businessEmail: sceneData.branding.businessEmail } : {}), ...(logoUrl ? { logoUrl } : {}) },
+    }),
+    [sceneData, displayName, logoUrl],
   );
 
+  // The page behind the picker takes on the world of the style being shown (midnight/ambience.ts).
+  const skyData = useMemo(() => ({ recipientName: "", message: "", seed: draft.seed, look: nightLook(draft.filmStyle) }), [draft.seed, draft.filmStyle]);
+
   const update = (patch: Partial<BusinessDraft>) => setDraft((d) => ({ ...d, ...patch }));
+
+  // ——— The film style ———
+  const styleIndex = Math.max(0, FILM_STYLES.findIndex((s) => s.id === draft.filmStyle));
+  const filmStyle = FILM_STYLES[styleIndex];
+  const stepStyle = (step: number) => update({ filmStyle: FILM_STYLES[(styleIndex + step + FILM_STYLES.length) % FILM_STYLES.length].id });
 
   // ——— Step 1: the business's details ———
   // Nothing waits on them: the logo and everything else can be filled in first. They are
@@ -332,7 +353,7 @@ export default function Business({ team = false }: { team?: boolean }) {
         style: draft.style,
         seed: draft.seed,
         occasion: "newyear",
-        look: MIDNIGHT_LOOK,
+        look: filmStyleLook(draft.filmStyle),
         ...(senderName ? { senderName } : {}),
         branding: {
           leadToken: theLead.token,
@@ -373,17 +394,8 @@ export default function Business({ team = false }: { team?: boolean }) {
 
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-night-950">
-      <SceneCanvas
-        mode="stage"
-        film={midnightFilm}
-        data={sceneData}
-        stageRef={stageRef}
-        label={
-          logoUrl
-            ? `Your logo in a champagne badge at the centre of a clockwork mandala of starlight${sceneData.recipientName ? `, and the name ${sceneData.recipientName} beneath it` : ""}`
-            : "A clockwork mandala of starlight around the year 2027, under a night sky"
-        }
-      />
+      {/* The night behind the page, dressed for the film style being shown. The films play in the picker's own frame. */}
+      <SceneCanvas mode="stage" film={midnightFilm} data={skyData} stageRef={stageRef} />
 
       <main className="relative mx-auto flex w-full max-w-[30rem] flex-col px-6 pb-36 pt-[max(1.5rem,env(safe-area-inset-top))] md:max-w-[34rem] md:pb-16">
         <header className="rise-in">
@@ -392,11 +404,35 @@ export default function Business({ team = false }: { team?: boolean }) {
             {team ? "A business's New Year film" : "Your New Year film, with your logo"}
           </h1>
           <p className="mt-3 max-w-[36ch] text-[1.04rem] leading-snug text-ink-dim text-pretty">
-            Send your customers a New Year wish with your name and logo.
+            Send your customers a New Year wish with your name and logo. Every style turns 2026 into 2027, then shows your logo.
           </p>
         </header>
 
-        <div ref={stageRef} aria-hidden="true" className="h-[min(20rem,40svh)] w-full sm:h-[min(24rem,44svh)]" />
+        {/* The film style comes first: ten ways for 2026 to turn into 2027 before the logo; Previous and Next play each one. */}
+        <section aria-labelledby="step-film" className="rise-in mb-10 mt-6 [animation-delay:60ms]">
+          <h2 id="step-film" className="sr-only">
+            Film style
+          </h2>
+          <div ref={stageRef} className="flex items-center justify-center gap-3">
+            <StyleArrow dir={-1} label={`Previous style: ${FILM_STYLES[(styleIndex + FILM_STYLES.length - 1) % FILM_STYLES.length].name}`} onClick={() => stepStyle(-1)} />
+            <div className="relative aspect-[9/16] w-[min(13.5rem,calc(100vw-10.75rem))] shrink-0 overflow-hidden rounded-[1rem] bg-night-950 [box-shadow:0_22px_44px_-20px_rgba(3,5,16,0.9)] sm:w-[15rem]">
+              <FilmPreview
+                data={previewData}
+                playKey={styleIndex}
+                label={`The ${filmStyle.name} film: ${filmStyleLine(filmStyle.id, previewData.branding.businessName)}`}
+              />
+              <span aria-hidden="true" className="star-ring pointer-events-none absolute inset-0 rounded-[1rem]" />
+            </div>
+            <StyleArrow dir={1} label={`Next style: ${FILM_STYLES[(styleIndex + 1) % FILM_STYLES.length].name}`} onClick={() => stepStyle(1)} />
+          </div>
+          <div aria-live="polite" className="mt-4 flex flex-col items-center text-center">
+            <p className="text-[0.85rem] tabular-nums text-ink-faint">
+              {styleIndex + 1} of {FILM_STYLES.length}
+            </p>
+            <p className="mt-1 font-display text-[1.6rem] font-semibold leading-tight text-starlight">{filmStyle.name}</p>
+            <p className="mt-1 max-w-[34ch] text-[0.95rem] leading-snug text-ink-dim text-pretty">{filmStyle.line}</p>
+          </div>
+        </section>
 
         <form onSubmit={submit} noValidate className="flex flex-col gap-9">
           {/* Step 1: the gate */}
@@ -762,7 +798,13 @@ export default function Business({ team = false }: { team?: boolean }) {
                 />
               </div>
               <p className="mt-2 text-[0.9rem] text-ink-dim">
-                Signed under the wish: “With love, {cleanText(draft.sender, LIMITS.senderMax) || displayName || "your business"}”.
+                {(() => {
+                  const from = cleanText(draft.sender, LIMITS.senderMax);
+                  // The film signs off with the business's name; a "From" that only repeats it isn't drawn twice.
+                  return !from || from.toLowerCase() === displayName.trim().toLowerCase()
+                    ? "The greeting ends “Warm New Year wishes from” your business. Add a person or team here to sign the wish too."
+                    : `Signed under the wish: “With love, ${from}”.`;
+                })()}
               </p>
             </section>
           </div>
@@ -805,6 +847,22 @@ export default function Business({ team = false }: { team?: boolean }) {
         </footer>
       </main>
     </div>
+  );
+}
+
+/** Previous / Next in the film-style picker: a starlight ring with a chevron. */
+function StyleArrow({ dir, label, onClick }: { dir: -1 | 1; label: string; onClick: () => void }) {
+  const Icon = dir < 0 ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="star-ring grid size-12 shrink-0 place-items-center rounded-full bg-night-950/50 text-ink backdrop-blur-[2px] transition-[transform,color,background-color] duration-300 ease-[var(--ease-spring)] hover:scale-[1.06] hover:bg-night-900/60 hover:text-starlight active:scale-95"
+    >
+      <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
+    </button>
   );
 }
 

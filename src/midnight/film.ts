@@ -16,7 +16,7 @@ export const midnightFilm: Film = {
   async loadFonts(data) {
     if (typeof document === "undefined" || !("fonts" in document)) return;
     const brand = data.branding;
-    const words = `Happy New Year 2027 With love Warm wishes from Created with ${data.recipientName} ${data.senderName ?? ""} ${data.message} ${brand?.businessName ?? ""} ${brand?.businessEmail ?? ""}`;
+    const words = `Happy New Year 2027 With love Warm wishes from Created with 31 DECEMBER 1 JANUARY ${data.recipientName} ${data.senderName ?? ""} ${data.message} ${brand?.businessName ?? ""} ${brand?.businessEmail ?? ""}`;
     try {
       await Promise.race([
         Promise.all([

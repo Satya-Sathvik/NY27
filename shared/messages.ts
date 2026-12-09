@@ -52,7 +52,8 @@ export function greetingCaption({
   recipientName: string;
   message: string;
   sender?: string;
-  link: string;
+  /** The greeting's own link, only when no video goes with the words (the video is the greeting). */
+  link?: string;
   salutation: string;
   /** The maker, for anyone who wants to make one for their own family and friends. */
   familyLink?: string;
@@ -68,7 +69,7 @@ export function greetingCaption({
     `${salutation}, ${recipientName}!`,
     message.trim(),
     sender?.trim() ? `From ${sender.trim()}` : "",
-    `Open your greeting\n${link}`,
+    link ?? "",
     ...(forBusiness ? [business, family] : [family, business]),
   ].filter(Boolean).join("\n\n");
 }

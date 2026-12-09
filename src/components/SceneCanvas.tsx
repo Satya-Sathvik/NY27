@@ -22,7 +22,8 @@ interface Props {
   skipTo?: number;
   onTime?: (t: number) => void;
   className?: string;
-  label: string;
+  /** What the frame shows, for screen readers. Leave it out when the canvas is only a backdrop. */
+  label?: string;
   /** Which film to play: the site's New Year film unless told otherwise. */
   film?: Film;
 }
@@ -258,7 +259,7 @@ export function SceneCanvas({ mode, data, reserveBottom = 0, stageRef, playKey =
           className="pointer-events-none fixed inset-0 h-dvh w-full scale-110 opacity-0 [filter:blur(18px)]"
         />
       )}
-      <canvas ref={canvasRef} role="img" aria-label={label} className={`pointer-events-none ${position} ${className}`} />
+      <canvas ref={canvasRef} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={`pointer-events-none ${position} ${className}`} />
     </>
   );
 }

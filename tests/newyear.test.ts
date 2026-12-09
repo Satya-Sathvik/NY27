@@ -1,15 +1,14 @@
 import { expect, it } from "vitest";
 
-it("builds a WhatsApp caption with the chosen wish and the recipient's card link", async () => {
+it("builds a WhatsApp caption with the chosen wish; the video is the greeting, so no 'Open your greeting'", async () => {
   const { greetingCaption } = await import("../shared/messages.ts");
+  const base = { recipientName: "Asha", message: "Hope your new home is filled with joy.", sender: "Team Orbit", salutation: "Happy New Year" };
+  expect(greetingCaption(base)).toBe("Happy New Year, Asha!\n\nHope your new home is filled with joy.\n\nFrom Team Orbit");
+  // Without a video, the words carry the greeting's link, with no label.
   const link = "https://example.com/g/abc123?utm_source=whatsapp";
-  expect(greetingCaption({
-    recipientName: "Asha",
-    message: "Hope your new home is filled with joy.",
-    sender: "Team Orbit",
-    salutation: "Happy New Year",
-    link,
-  })).toBe(`Happy New Year, Asha!\n\nHope your new home is filled with joy.\n\nFrom Team Orbit\n\nOpen your greeting\n${link}`);
+  const text = greetingCaption({ ...base, link });
+  expect(text).toBe(`Happy New Year, Asha!\n\nHope your new home is filled with joy.\n\nFrom Team Orbit\n\n${link}`);
+  expect(text).not.toContain("Open your greeting");
 });
 
 it("invites whoever sees the caption to make their own, for family and for a business", async () => {

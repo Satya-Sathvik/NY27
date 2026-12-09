@@ -19,6 +19,7 @@ Phone numbers never leave your Mac: the site only receives names and wishes.
 ## One-time setup
 
 - Node 24, Google Chrome, and `npm install` in this folder.
+- **On Windows** it works the same: Chrome is found where it installs (or set `CHROME_PATH`), and the desk finds `diwali-contacts.csv` on the Desktop or on a OneDrive Desktop (`C:Users<you>OneDriveDesktop`). Run the commands in PowerShell or Git Bash; where this page says ⌘↵, press Ctrl+Enter.
 - `npx wrangler login` with the Interioring Cloudflare account (for uploading videos to R2).
 - WhatsApp on your phone. The first run shows a QR code; scan it once (WhatsApp → Settings → Linked devices → Link a device). The sign-in is kept in `~/.diwali2026-whatsapp`.
 

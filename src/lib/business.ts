@@ -6,6 +6,7 @@
  */
 import type { WishStyle, Greeting } from "../../shared/greeting.ts";
 import { BUSINESS_WISHES } from "../../shared/businessWishes.ts";
+import { DEFAULT_FILM_STYLE, filmStyleOf, type FilmStyleId } from "../../shared/filmStyles.ts";
 import { randomSeed } from "../greeting/random.ts";
 import type { Lead } from "./api.ts";
 
@@ -34,6 +35,8 @@ export interface BusinessDraft {
   showEmail: boolean;
   logoId?: string;
   logoUrl?: string;
+  /** Which of the film styles the greeting plays (shared/filmStyles.ts). */
+  filmStyle: FilmStyleId;
 }
 
 export function blankBusinessDraft(): BusinessDraft {
@@ -48,6 +51,7 @@ export function blankBusinessDraft(): BusinessDraft {
     displayName: "",
     email: "",
     showEmail: false,
+    filmStyle: DEFAULT_FILM_STYLE,
   };
 }
 
@@ -67,6 +71,7 @@ export function businessDraftFrom(g: Greeting, mode: "edit" | "another"): Busine
     displayName: b?.businessName ?? "",
     email: b?.businessEmail ?? "",
     showEmail: Boolean(b?.businessEmail),
+    filmStyle: filmStyleOf(g.look),
     ...(b?.logoId ? { logoId: b.logoId, logoUrl: b.logoUrl ?? `/api/logos/${b.logoId}` } : {}),
   };
 }

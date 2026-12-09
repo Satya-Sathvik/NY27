@@ -32,7 +32,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // --- arguments ---------------------------------------------------------------
 const opts = { from: "", port: "5300", base: "https://diwali2026.interioring.com", out: "bulk-out", country: "91", gap: "4-6", "daily-limit": "0", batch: "30", "batch-pause": "120", ahead: "40", wish: CURATED_WISHES.warm[0] };
 let send = true;
-let csvPath = join(homedir(), "Desktop", "diwali-contacts.csv");
+// The Desktop, or on a Windows PC that keeps it in OneDrive, that one: wherever the sheet already is.
+const desktops = [join(homedir(), "Desktop"), join(homedir(), "OneDrive", "Desktop")];
+let csvPath = join(desktops.find((d) => existsSync(join(d, "diwali-contacts.csv"))) ?? desktops.find((d) => existsSync(d)) ?? desktops[0], "diwali-contacts.csv");
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];

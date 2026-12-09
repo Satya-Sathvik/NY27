@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Building2, Download, Link2, MessageCircle, RotateCcw, PencilLine, Flag, Music2, VolumeX, UserPlus, SkipForward } from "lucide-react";
 import { MusicPlayer } from "../audio/player.ts";
 import { greetingPath, type Greeting } from "../../shared/greeting.ts";
+import { filmStyleLine, filmStyleOf } from "../../shared/filmStyles.ts";
 import { kitFor, kitNow, type OccasionKit } from "../lib/occasion.ts";
 import { FADED_LOOK } from "../midnight/renderer.ts";
 import { SceneCanvas } from "../components/SceneCanvas.tsx";
@@ -333,16 +334,17 @@ export function GreetingPage({ id }: { id: string }) {
     : mine
       ? kit.postMessage(greeting.recipientName, site)
       : kit.recipientPostMessage(greeting.senderName, site);
-  const caption = greetingCaption({
+  // The words that go with the video. The video is the greeting, so no "Open your greeting" link (the user's request, 8 Dec 2026).
+  const captionParts = {
     recipientName: greeting.recipientName,
     message: greeting.message,
     sender: brand?.businessName || greeting.senderName,
-    link: linkFor("whatsapp"),
     salutation: greeting.occasion === "diwali" ? "Happy Diwali" : "Happy New Year",
     familyLink: trackedUrl(`${window.location.origin}${kit.home}`, "whatsapp", greeting.senderName),
     businessLink: trackedUrl(`${window.location.origin}${BUSINESS_PATH}`, "whatsapp", greeting.senderName),
     forBusiness: Boolean(brand),
-  });
+  };
+  const caption = greetingCaption(captionParts);
   const copyPostMessage = async () => {
     track("share_post_message");
     say((await copyText(postText)) ? "Message copied. Paste it with the video." : "Couldn't copy the message.");
@@ -367,7 +369,7 @@ export function GreetingPage({ id }: { id: string }) {
     downloadBlob(blob, file.name);
     const copied = await copying;
     setStepsFile(file.name);
-    say(copied ? "Caption copied." : "Use Copy caption to get the wish and link.");
+    say(copied ? "Caption copied." : "Use Copy caption to get the wish.");
   };
 
 
@@ -396,7 +398,8 @@ export function GreetingPage({ id }: { id: string }) {
     // No way to make the video here: the link, as before.
     if (exportMethod === null) {
       track("share_whatsapp");
-      window.open(whatsappTextHref(caption), "_blank", "noopener");
+      // Without a video, the words carry the greeting's link.
+      window.open(whatsappTextHref(greetingCaption({ ...captionParts, link: linkFor("whatsapp") })), "_blank", "noopener");
       return;
     }
     forWhatsAppRef.current = true;
@@ -469,7 +472,13 @@ export function GreetingPage({ id }: { id: string }) {
         skipKey={skipKey}
         skipTo={SKIP_TO}
         onTime={onTime}
-        label={brand ? `${kit.describe(greeting)} The ${brand.businessName} logo shines at the dial's centre.` : kit.describe(greeting)}
+        label={
+          !brand
+            ? kit.describe(greeting)
+            : filmStyleOf(greeting.look) === "mandala"
+              ? `${kit.describe(greeting)} The ${brand.businessName} logo shines at the dial's centre.`
+              : `A New Year greeting for ${greeting.recipientName}: ${filmStyleLine(filmStyleOf(greeting.look), brand.businessName)} Then the wish "${greeting.message}". Happy New Year 2027. May your lives and homes shine brighter. Warm New Year wishes from ${brand.businessName}.`
+        }
       />
 
       <button
@@ -783,7 +792,7 @@ function WhatsAppSteps({ filename, onCopy, onClose }: { filename: string; onCopy
           <span>
             Click <span className="font-semibold">Add a caption</span> and press{" "}
             <kbd className="rounded bg-night-700 px-1.5 font-ui text-[0.85rem]">{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd>+
-            <kbd className="rounded bg-night-700 px-1.5 font-ui text-[0.85rem]">V</kbd> or touch and hold to paste. Use Copy caption if you need to copy the wish and link first.
+            <kbd className="rounded bg-night-700 px-1.5 font-ui text-[0.85rem]">V</kbd> or touch and hold to paste. Use Copy caption if you need to copy the wish first.
           </span>
         </li>
       </ol>
