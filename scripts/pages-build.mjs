@@ -7,7 +7,7 @@
 //   node scripts/pages-build.mjs              build dist-pages/
 //   node scripts/pages-build.mjs --publish    build, then push it to the repo's gh-pages branch
 //
-// Options: --base /NY27/ (the repo's name), --api https://diwali2026-theta.vercel.app
+// Options: --base /NY27/ (the repo's name), --api https://ny2027-interioring.vercel.app
 //
 // What Pages can't do: per-greeting link previews (a crawler gets the site's own preview, as
 // Pages serves 404.html for /g/<id>), and the bot's /v/<id>.mp4 videos (they stay on the backend).
@@ -24,7 +24,7 @@ const arg = (name, fallback) => {
   return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 };
 const base = `/${arg("--base", "/NY27/").replace(/^\/+|\/+$/g, "")}/`;
-const api = arg("--api", "https://diwali2026-theta.vercel.app").replace(/\/$/, "");
+const api = arg("--api", "https://ny2027-interioring.vercel.app").replace(/\/$/, "");
 
 execSync(`npx vite build --base ${base}`, { cwd: ROOT, stdio: "inherit", env: { ...process.env, VITE_API_BASE: api } });
 const client = join(ROOT, "dist", "client");

@@ -44,7 +44,7 @@ node scripts/import-contacts.mjs export.csv sheet.csv        # phone-contacts ex
 
 ### Vercel (the user's request, 8 Dec 2026)
 
-The site also runs on Vercel: project `diwali2026` (team remo-2982), live at https://diwali2026-theta.vercel.app. The same `worker/index.ts` runs there, unchanged, as one Edge Function; `vercel/adapters.ts` stands in for each Cloudflare service: D1 → **Turso** (libSQL, the same SQLite, so `migrations/` apply as they are), R2 → a **private Vercel Blob** store `diwali2026-videos` (bom1; videos at `videos/<id>.mp4`, read only through `/v/`), rate-limit bindings → the `rate_limits` table (`migrations/0008`), `ASSETS` → the built `index.html` inlined, `HTMLRewriter` → `HTMLRewriterLite` (only `<meta>` and `<title>`), `request.cf` → Vercel's `x-vercel-ip-*` headers, and `cf-connecting-ip` is always overwritten from `x-real-ip`, so a client can't dodge the limits. Tests: `vercel/vercel.test.ts` (the real backend on a temp libSQL file).
+The site also runs on Vercel: project `diwali2026` (team remo-2982), live at https://ny2027-interioring.vercel.app (the user's choice of address, 10 Dec 2026; the first address, https://diwali2026-theta.vercel.app, still works, so links already shared keep opening). The same `worker/index.ts` runs there, unchanged, as one Edge Function; `vercel/adapters.ts` stands in for each Cloudflare service: D1 → **Turso** (libSQL, the same SQLite, so `migrations/` apply as they are), R2 → a **private Vercel Blob** store `diwali2026-videos` (bom1; videos at `videos/<id>.mp4`, read only through `/v/`), rate-limit bindings → the `rate_limits` table (`migrations/0008`), `ASSETS` → the built `index.html` inlined, `HTMLRewriter` → `HTMLRewriterLite` (only `<meta>` and `<title>`), `request.cf` → Vercel's `x-vercel-ip-*` headers, and `cf-connecting-ip` is always overwritten from `x-real-ip`, so a client can't dodge the limits. Tests: `vercel/vercel.test.ts` (the real backend on a temp libSQL file).
 
 ```bash
 npm run build:vercel         # vite build + .vercel/output (Build Output API: static/, functions/api.func, config.json)
@@ -63,7 +63,7 @@ node scripts/vercel-db.mjs import d1-dump.sql   # copy rows from Cloudflare D1 (
 A static copy of the site runs on GitHub Pages at https://satya-sathvik.github.io/NY27/ (the `gh-pages` branch of Satya-Sathvik/NY27). Pages can't run the backend, so its pages call the API on Vercel.
 
 ```bash
-npm run build:pages          # dist-pages/: vite build --base /NY27/ with VITE_API_BASE=https://diwali2026-theta.vercel.app, plus 404.html and .nojekyll
+npm run build:pages          # dist-pages/: vite build --base /NY27/ with VITE_API_BASE=https://ny2027-interioring.vercel.app, plus 404.html and .nojekyll
 npm run deploy:pages         # the same, then force-push dist-pages/ as the only commit of gh-pages
 ```
 
