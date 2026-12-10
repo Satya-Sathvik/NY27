@@ -40,9 +40,9 @@ function loadDraft(): Draft {
 
 const SHORT_STYLE: Record<WishStyle, string> = {
   warm: "Warm",
-  cheerful: "Cheerful",
+  cheerful: "Joyful",
   family: "Family",
-  playful: "Playful",
+  playful: "Heartfelt",
 };
 
 /** The maker: a name, a wish and a signature become a New Year 2027 film. */

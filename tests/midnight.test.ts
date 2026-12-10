@@ -18,6 +18,8 @@ import {
   sparkAt,
 } from "../src/midnight/timeline.ts";
 
+const TECHY = /\b(deploy\w*|bugs?|404|compil\w*|reboot\w*|ctrl|loading|install\w*|update|patch\w*|release|launch\w*|roadmap|features?|status|errors?|systems?|downtime|archived)\b/i;
+
 describe("New Year wishes", () => {
   it("has ten for each of the four styles, all within the limit and unique", () => {
     expect(Object.keys(CURATED_WISHES).sort()).toEqual(["cheerful", "family", "playful", "warm"]);
@@ -27,9 +29,14 @@ describe("New Year wishes", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
-  it("are New Year wishes, with the brief's playful one first", () => {
-    for (const w of Object.values(CURATED_WISHES).flat()) expect(w).not.toMatch(/diwali|diya|kolam|rangoli/i);
-    expect(CURATED_WISHES.playful[0]).toBe("Deploying 2027... 0 bugs, 365 bright days ahead!");
+  it("are New Year wishes, soothing and heartfelt, never techy", () => {
+    for (const w of Object.values(CURATED_WISHES).flat()) {
+      expect(w).not.toMatch(/diwali|diya|kolam|rangoli/i);
+      // the user asked for soothing, heartfelt wishes in place of the techy ones (10 Dec 2026)
+      expect(w).not.toMatch(TECHY);
+      // the film's closing already says it
+      expect(w).not.toMatch(/happy new year/i);
+    }
   });
 });
 

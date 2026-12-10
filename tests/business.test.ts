@@ -100,7 +100,12 @@ describe("words and files", () => {
   it("has business wishes for every style, within the limit", () => {
     for (const style of WISH_STYLES) {
       expect(BUSINESS_WISHES[style].length).toBeGreaterThan(2);
-      for (const w of BUSINESS_WISHES[style]) expect(w.length).toBeLessThanOrEqual(LIMITS.messageMax);
+      for (const w of BUSINESS_WISHES[style]) {
+        expect(w.length).toBeLessThanOrEqual(LIMITS.messageMax);
+        // the closing says these already (8 Dec 2026), and no wish is techy (10 Dec 2026)
+        expect(w).not.toMatch(/happy new year|happy 2027|from all of us/i);
+        expect(w).not.toMatch(/\b(deploy\w*|bugs?|404|compil\w*|reboot\w*|ctrl|loading|install\w*|update|patch\w*|release|launch\w*|roadmap|features?|status|errors?|systems?|downtime|archived)\b/i);
+      }
     }
   });
 

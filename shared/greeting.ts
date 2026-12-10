@@ -5,10 +5,11 @@ export const WISH_STYLES = ["warm", "cheerful", "family", "playful"] as const;
 export type WishStyle = (typeof WISH_STYLES)[number];
 
 export const STYLE_LABELS: Record<WishStyle, string> = {
-  warm: "Warm and traditional",
-  cheerful: "Short and cheerful",
+  warm: "Warm and soothing",
+  cheerful: "Short and joyful",
   family: "Family and togetherness",
-  playful: "Light and a little techy",
+  // the id stays "playful" because saved greetings store it; the words are heartfelt now
+  playful: "Straight from the heart",
 };
 
 /** Which film a greeting plays. Diwali is the default, so greetings made before New Year existed still open. */

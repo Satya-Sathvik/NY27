@@ -30,9 +30,9 @@ import { ShareStep } from "./BusinessShare.tsx";
 
 const SHORT_STYLE: Record<WishStyle, string> = {
   warm: "Warm",
-  cheerful: "Cheerful",
+  cheerful: "Joyful",
   family: "Clients",
-  playful: "Playful",
+  playful: "Heartfelt",
 };
 
 const field = "w-full bg-transparent text-[1.2rem] font-medium leading-tight text-starlight placeholder:text-ink-faint focus:outline-none";
