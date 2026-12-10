@@ -1,11 +1,12 @@
 import { shareMessage } from "../../shared/messages.ts";
 import { greetingPath } from "../../shared/greeting.ts";
+import { siteUrl } from "./router.ts";
 
 export { shareMessage };
 
 /** A business's greeting link ends with the business's name (greetingPath). */
 export function greetingUrl(id: string, business?: string): string {
-  return `${window.location.origin}${greetingPath(id, business)}`;
+  return siteUrl(greetingPath(id, business));
 }
 
 export function whatsappHref(url: string, message: (url: string) => string = shareMessage): string {

@@ -6,6 +6,9 @@
  *   device and a daily-changing visitor hash. No IP, no cookies.
  * Automated browsers (webdriver) send neither, so the greeting bot doesn't count as usage.
  */
+
+import { apiUrl } from "./api.ts";
+
 export type EventName =
   | "landing_view"
   | "create_start"
@@ -45,8 +48,8 @@ export function track(name: EventName, opts: { once?: boolean } = {}) {
   }
   try {
     const body = JSON.stringify({ name });
-    if (navigator.sendBeacon) navigator.sendBeacon("/api/events", body);
-    else void fetch("/api/events", { method: "POST", body, keepalive: true });
+    if (navigator.sendBeacon) navigator.sendBeacon(apiUrl("/api/events"), body);
+    else void fetch(apiUrl("/api/events"), { method: "POST", body, keepalive: true });
   } catch {
     // never block the experience on analytics
   }
@@ -90,8 +93,8 @@ export function recordVisit(page: "home" | "greeting" | "newyear" | "business", 
       screen: `${screen.width}x${screen.height}`,
       touch: navigator.maxTouchPoints || 0,
     });
-    if (navigator.sendBeacon) navigator.sendBeacon("/api/visit", body);
-    else void fetch("/api/visit", { method: "POST", body, keepalive: true });
+    if (navigator.sendBeacon) navigator.sendBeacon(apiUrl("/api/visit"), body);
+    else void fetch(apiUrl("/api/visit"), { method: "POST", body, keepalive: true });
   } catch {
     // never block the experience on analytics
   }

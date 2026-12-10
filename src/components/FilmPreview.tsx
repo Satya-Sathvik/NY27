@@ -12,14 +12,31 @@ const HOLD = 1.4;
  * A small, silent player for the film in its own 9:16 box: the business studio's
  * style picker. It plays the whole film and loops, restarts from the top when
  * `playKey` changes, and pauses while it is off screen. With reduced motion it
- * shows the composed greeting as a still.
+ * shows the composed greeting as a still. `onLoop` is told each time it starts
+ * again from the top on its own, so a score playing alongside can start again too.
  */
-export function FilmPreview({ data, film = midnightFilm, playKey = 0, label, className = "" }: { data: SceneData; film?: Film; playKey?: number; label: string; className?: string }) {
+export function FilmPreview({
+  data,
+  film = midnightFilm,
+  playKey = 0,
+  label,
+  className = "",
+  onLoop,
+}: {
+  data: SceneData;
+  film?: Film;
+  playKey?: number;
+  label: string;
+  className?: string;
+  onLoop?: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<FilmRenderer | null>(null);
   const dataRef = useRef(data);
   const lastTRef = useRef(0);
+  const onLoopRef = useRef(onLoop);
   dataRef.current = data;
+  onLoopRef.current = onLoop;
 
   // the renderer, sized to the canvas's box at up to 2× device pixels
   useEffect(() => {
@@ -65,14 +82,20 @@ export function FilmPreview({ data, film = midnightFilm, playKey = 0, label, cla
     let alive = true;
     let visible = true;
     let start = performance.now();
+    let cycle = 0;
     const paint = (t: number) => {
       lastTRef.current = t;
       rendererRef.current?.draw(t);
     };
     const tick = (now: number) => {
       if (!alive || !visible) return;
-      const t = ((now - start) / 1000) % (film.duration + HOLD);
-      paint(Math.min(t, film.duration));
+      const elapsed = (now - start) / 1000;
+      const round = Math.floor(elapsed / (film.duration + HOLD));
+      if (round > cycle) {
+        cycle = round;
+        onLoopRef.current?.();
+      }
+      paint(Math.min(elapsed % (film.duration + HOLD), film.duration));
       raf = requestAnimationFrame(tick);
     };
     const io =

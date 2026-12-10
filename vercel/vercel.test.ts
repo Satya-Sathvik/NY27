@@ -99,6 +99,30 @@ describe("the backend on Vercel", () => {
     expect(await look(greetingBody({ look: "sky:doors" }))).toEqual(["sky:midnight", "sky:midnight"]);
   });
 
+  it("lets the GitHub Pages copy of the site call the API (CORS), and nobody else", async () => {
+    const pages = "https://satya-sathvik.github.io";
+    const pre = await call("/api/greetings", {
+      method: "OPTIONS",
+      headers: { origin: pages, "access-control-request-method": "POST", "access-control-request-headers": "content-type" },
+    });
+    expect(pre.status).toBe(204);
+    expect(pre.headers.get("access-control-allow-origin")).toBe(pages);
+    expect(pre.headers.get("access-control-allow-headers")).toContain("x-lead-token");
+    const made = await call("/api/greetings", { method: "POST", body: greetingBody(), headers: { origin: pages } });
+    expect(made.status).toBe(201);
+    expect(made.headers.get("access-control-allow-origin")).toBe(pages);
+    expect(made.headers.get("vary")).toContain("Origin");
+
+    const other = await call("/api/greetings", { method: "OPTIONS", headers: { origin: "https://evil.example", "access-control-request-method": "POST" } });
+    expect(other.headers.get("access-control-allow-origin")).toBeNull();
+    const plain = await call("/api/health", { headers: { origin: "https://evil.example" } });
+    expect(plain.status).toBe(200);
+    expect(plain.headers.get("access-control-allow-origin")).toBeNull();
+    // the site's own pages are untouched
+    const { id } = (await made.json()) as { id: string };
+    expect((await call(`/g/${id}`, { headers: { origin: pages } })).headers.get("access-control-allow-origin")).toBeNull();
+  });
+
   it("records a visit with Vercel's location, and counts events", async () => {
     expect((await call("/api/visit", { method: "POST", body: JSON.stringify({ page: "home", screen: "390x844" }) })).status).toBe(204);
     expect((await call("/api/events", { method: "POST", body: JSON.stringify({ name: "landing_view" }) })).status).toBe(204);

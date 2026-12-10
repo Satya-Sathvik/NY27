@@ -362,6 +362,9 @@ export function loadLogo(url: string): Promise<LogoArt | null> {
     if (typeof Image === "undefined") return resolve(null);
     const image = new Image();
     image.decoding = "async";
+    // From an API on another origin (the GitHub Pages copy), asked for with CORS: a plain
+    // cross-origin image would taint the canvas and the MP4 couldn't be made.
+    if (/^https?:/.test(url) && new URL(url).origin !== window.location.origin) image.crossOrigin = "anonymous";
     image.onload = () => {
       const width = image.naturalWidth || 512;
       const height = image.naturalHeight || 512;

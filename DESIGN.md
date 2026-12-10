@@ -276,6 +276,9 @@ Controls are pills (9999px). Step numerals are 28px rings. Share actions and mes
 ### Step Numbers
 Bodoni numerals in 28px champagne rings. The step in focus (or step 1 while the name is empty) lights gold with a soft gold ring glow.
 
+### Business Studio Wizard
+`/business` and `/team` run as four steps: Film, Details (two screens: the business, then the greeting), Preview, Share. A step list sits at the top: the four step numerals joined by starlight hairlines (brighter once a step is done), the current one lit gold with its label beside it (on screens 400px and wider every label shows). Done steps are buttons back. Each screen opens with an uppercase Anek eyebrow ("Your details · 1 of 2") and a Bodoni title that takes focus. Each step has exactly one flame button ("Next: your details", "Next: your greeting", "Next: preview", "Save and share"), beside a ring "Back", in a bar fixed to the foot of a phone screen (a night-950 fade behind it) and following the form on a computer. Step 4 has no bar: its flame action is "Send on WhatsApp" in the share drawer, with a quiet "Back to the preview" at the end. Behind the details screens the style's night is dimmed by a 50% night-950 veil so the fields read; on the other steps it frames the step's film. The preview's summary is a ringed 20px-radius panel of rows (faint term, ink value, a quiet "Change" link).
+
 ### Navigation
 No nav bar. The greeting page's two corner controls: "Play with music" is a ring pill that becomes quiet "Music off"; "Replay" is quiet.
 

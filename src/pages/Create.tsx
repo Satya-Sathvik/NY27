@@ -6,7 +6,8 @@ import { SceneCanvas } from "../components/SceneCanvas.tsx";
 import { Button, MakerMark, StepNumber } from "../components/ui.tsx";
 import { createGreeting } from "../lib/api.ts";
 import { recordVisit, track } from "../lib/analytics.ts";
-import { navigate } from "../lib/router.ts";
+import { href, navigate } from "../lib/router.ts";
+import { BUSINESS_PATH } from "../lib/business.ts";
 import { randomSeed } from "../greeting/random.ts";
 import { rememberMine } from "../lib/mine.ts";
 import type { MakerDraft } from "../lib/occasion.ts";
@@ -213,7 +214,7 @@ export function Create({ fromRecipient = false }: { fromRecipient?: boolean }) {
         <header className="card-studio-header rise-in">
           <nav aria-label="Card studios" className="card-studio-nav">
             <MakerMark />
-            <a href="/business">Business cards</a>
+            <a href={href(BUSINESS_PATH)}>Business cards</a>
           </nav>
           <h1 className="font-display text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.02em] text-starlight text-balance sm:text-[3.3rem]">
             Ring in 2027

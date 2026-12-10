@@ -1,6 +1,26 @@
 import type { Greeting, GreetingInput } from "../../shared/greeting.ts";
 import type { LeadField, LeadInput } from "../../shared/business.ts";
 
+/**
+ * Where the API is: the page's own origin, unless the build says otherwise (VITE_API_BASE: the
+ * GitHub Pages copy is static and calls the backend on Vercel, which allows it with CORS).
+ */
+export const API_BASE: string = (import.meta.env.VITE_API_BASE ?? "").replace(/\/$/, "");
+
+/** An API path ("/api/greetings") as a URL to fetch. */
+export function apiUrl(path: string): string {
+  return API_BASE + path;
+}
+
+/** The API hands out logo paths (/api/logos/<id>); on another origin they need the API's address. */
+function withLogoUrl<T extends { logoUrl?: string }>(value: T): T {
+  return value.logoUrl?.startsWith("/") ? { ...value, logoUrl: apiUrl(value.logoUrl) } : value;
+}
+
+function withBranding(g: Greeting): Greeting {
+  return g.branding ? { ...g, branding: withLogoUrl(g.branding) } : g;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -16,7 +36,7 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 12000): 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(path, {
+    const res = await fetch(apiUrl(path), {
       ...init,
       signal: ctrl.signal,
       headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
@@ -33,11 +53,11 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 12000): 
 }
 
 export function createGreeting(input: GreetingInput): Promise<Greeting> {
-  return request<Greeting>("/api/greetings", { method: "POST", body: JSON.stringify(input) });
+  return request<Greeting>("/api/greetings", { method: "POST", body: JSON.stringify(input) }).then(withBranding);
 }
 
 export function fetchGreeting(id: string): Promise<Greeting> {
-  return request<Greeting>(`/api/greetings/${encodeURIComponent(id)}`);
+  return request<Greeting>(`/api/greetings/${encodeURIComponent(id)}`).then(withBranding);
 }
 
 export function reportGreeting(id: string): Promise<{ ok: boolean }> {
@@ -80,7 +100,7 @@ export type { LeadField };
 
 /** Upload a logo already normalised in the browser (src/lib/logoFile.ts). */
 export function uploadLogo(blob: Blob, token: string): Promise<{ logoId: string; logoUrl: string }> {
-  return request("/api/logos", { method: "POST", body: blob, headers: { "content-type": blob.type, "x-lead-token": token } }, 30000);
+  return request<{ logoId: string; logoUrl: string }>("/api/logos", { method: "POST", body: blob, headers: { "content-type": blob.type, "x-lead-token": token } }, 30000).then(withLogoUrl);
 }
 
 export interface TeamLead {
@@ -100,7 +120,7 @@ export function fetchLeads(teamKey: string): Promise<{ leads: TeamLead[] }> {
 
 /** The leads as a CSV file, for the team's spreadsheet. */
 export async function fetchLeadsCsv(teamKey: string): Promise<Blob> {
-  const res = await fetch("/api/team/leads?format=csv", { headers: { authorization: `Bearer ${teamKey}` } });
+  const res = await fetch(apiUrl("/api/team/leads?format=csv"), { headers: { authorization: `Bearer ${teamKey}` } });
   if (!res.ok) throw new ApiError(res.status === 401 ? "That team key isn't right." : "We couldn't get the leads.", res.status);
   return res.blob();
 }

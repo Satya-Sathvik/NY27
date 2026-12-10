@@ -14,7 +14,9 @@
     "deploy": "npm run build && wrangler deploy",
     "build:vercel": "node scripts/vercel-build.mjs",
     "db:migrate:vercel": "node scripts/vercel-db.mjs migrate",
-    "deploy:vercel": "node scripts/vercel-build.mjs && vercel deploy --prebuilt --prod"
+    "deploy:vercel": "node scripts/vercel-build.mjs && vercel deploy --prebuilt --prod",
+    "build:pages": "node scripts/pages-build.mjs",
+    "deploy:pages": "node scripts/pages-build.mjs --publish"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

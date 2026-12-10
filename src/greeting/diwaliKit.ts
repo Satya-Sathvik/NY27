@@ -23,7 +23,7 @@ function enterDiwali(): () => void {
   const iconBefore = icon?.getAttribute("href") ?? null;
   root.classList.add("diwali");
   meta?.setAttribute("content", "#1c0a06");
-  icon?.setAttribute("href", "/favicon-diwali.svg");
+  icon?.setAttribute("href", `${import.meta.env.BASE_URL}favicon-diwali.svg`);
   return () => {
     root.classList.remove("diwali");
     if (before !== null) meta?.setAttribute("content", before);
