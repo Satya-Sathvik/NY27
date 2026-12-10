@@ -92,7 +92,9 @@ const ORBIT_DOTS = 72;
 const TURN = 0.05;
 
 // The maker page's stage: the box from the orbit's top to the name's baseline.
+// With no name typed, the dial alone sits at the box's centre; a name eases it up to make room.
 const STAGE_BOX = { x: 90, y: 262, w: 900, h: 1030 };
+const STAGE_ROOM_EASE = 0.7;
 const STAGE_NAME_Y = 1250;
 
 const ease = {
@@ -169,6 +171,10 @@ export class MidnightRenderer implements FilmRenderer {
   private tint: (rgb: Rgb) => Rgb = (rgb) => rgb;
   /** In stage mode, the box the page gave (canvas pixels). */
   private region: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  /** In stage mode, the dial's offset centred alone (`bare`) and with the name under it (`named`). */
+  private stageOy = { bare: 0, named: 0 };
+  /** The move between them: 1 makes room for the name; it eases from `from` since `at`. */
+  private nameRoom = { target: 0, from: 0, at: 0, drawn: false };
   /** The backdrop's style, and the one it is fading from since `at` (set on the next frame). */
   private ambience: { style: FilmStyleId; from: FilmStyleId | null; at: number; pending: boolean; drawn: boolean } = {
     style: "mandala",
@@ -285,7 +291,12 @@ export class MidnightRenderer implements FilmRenderer {
       this.region = region && region.w > 4 && region.h > 4 ? region : { x: 0, y: 0, w: 0, h: 0 };
       this.s = Math.min(r.w / STAGE_BOX.w, r.h / STAGE_BOX.h);
       this.ox = r.x + (r.w - STAGE_BOX.w * this.s) / 2 - STAGE_BOX.x * this.s;
-      this.oy = r.y + (r.h - STAGE_BOX.h * this.s) / 2 - STAGE_BOX.y * this.s;
+      this.stageOy = {
+        named: r.y + (r.h - STAGE_BOX.h * this.s) / 2 - STAGE_BOX.y * this.s,
+        bare: r.y + r.h / 2 - C.y * this.s,
+      };
+      const n = this.nameRoom;
+      this.oy = this.stageOy.bare + (this.stageOy.named - this.stageOy.bare) * n.target;
     }
     this.skies.clear();
     this.dialSprite = this.roseSprite = this.orbitSprite = null;
@@ -1734,6 +1745,28 @@ export class MidnightRenderer implements FilmRenderer {
     amb.drawn = true;
   }
 
+  /** How far the dial has moved up to make room for the typed name (0 centred alone, 1 with the name). */
+  private roomAt(t: number) {
+    const n = this.nameRoom;
+    return n.from + (n.target - n.from) * ease.inOut(seg(t, [n.at, n.at + STAGE_ROOM_EASE]));
+  }
+
+  /** Stage mode: centre the dial alone, or the dial and the name together, easing between them. */
+  private placeStage(t: number) {
+    const n = this.nameRoom;
+    // the expired page's quiet sky keeps its place
+    const want = this.faded || this.nameText ? 1 : 0;
+    if (want !== n.target) {
+      const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      n.from = n.drawn && !still ? this.roomAt(t) : want;
+      n.target = want;
+      n.at = t;
+    }
+    n.drawn = true;
+    const { bare, named } = this.stageOy;
+    this.oy = bare + (named - bare) * this.roomAt(t);
+  }
+
   // ——— The frame ———
 
   /** Render the frame at time t (seconds). */
@@ -1757,6 +1790,7 @@ export class MidnightRenderer implements FilmRenderer {
     }
     c.drawImage(this.skyFor(this.palStyle), 0, 0);
     this.drawStars(c, t);
+    if (stage) this.placeStage(t);
 
     const b = this.build(tb);
     const S = stage ? STAGE_T : T;
