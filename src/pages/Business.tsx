@@ -691,8 +691,9 @@ export default function Business({ team = false }: { team?: boolean }) {
           <div key={screen} className="swap-in">
             {screen === "film" && (
               // A phone: the heading, the film, then the style's words with the gold button right under them.
-              // A computer: the words and the button beside the film, so all of it is on the first screen.
-              <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-16">
+              // A computer: the words and the button beside the film, so all of it is on the first screen,
+              // centred in the window's height below the step list (up to a point on very tall screens).
+              <div className="flex flex-col lg:grid lg:min-h-[min(calc(100dvh-6.5rem),44rem)] lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-16">
                 <div className="lg:col-start-1 lg:row-start-2">
                   <ScreenHead hero eyebrow={team ? "Team · on a business's behalf" : "For businesses · free"} title={team ? "A business's New Year film" : "Your New Year film, with your logo"}>
                     Pick a style. Every one turns 2026 into 2027, then shows your logo.
