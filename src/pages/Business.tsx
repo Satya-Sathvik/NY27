@@ -39,6 +39,12 @@ const field = "w-full bg-transparent text-[1.2rem] font-medium leading-tight tex
 
 /** The style picker's film box; the night behind the page is drawn round a box this size on every step. */
 const PICK_BOX = "w-[min(13.5rem,calc(100vw-10.75rem))] sm:w-[15rem]";
+/**
+ * The film step's preview: as large as fits with the style's words and its gold button on one
+ * screen (shorter screens get a smaller film); beside the words on a computer.
+ */
+const FILM_BOX =
+  "w-[max(8rem,min(13.5rem,calc(100vw-10.75rem),calc((100dvh-29.5rem)*9/16)))] sm:w-[max(7rem,min(15rem,calc((100dvh-31rem)*9/16)))] lg:w-[max(9rem,min(15rem,calc((100dvh-11rem)*9/16)))]";
 /** The preview step's film: as large as the phone allows with the heading above and the buttons below. */
 const BIG_BOX = "w-[max(10rem,min(18rem,calc(100vw-3rem),calc((100dvh-25rem)*9/16)))]";
 const FILM_FRAME = "relative aspect-[9/16] shrink-0 overflow-hidden bg-night-950 [box-shadow:0_22px_44px_-20px_rgba(3,5,16,0.9)]";
@@ -147,6 +153,8 @@ export default function Business({ team = false }: { team?: boolean }) {
   const [wishIndex, setWishIndex] = useState(() => Math.max(0, BUSINESS_WISHES[draft.style].indexOf(draft.message)));
 
   const stageRef = useRef<HTMLDivElement>(null);
+  // The film step's words, beside the picker on a computer: the night's scene keeps out of them.
+  const asideRef = useRef<HTMLDivElement>(null);
   const wishRef = useRef<HTMLTextAreaElement>(null);
   const repeatRef = useRef(Boolean((history.state as { another?: boolean } | null)?.another));
 
@@ -666,43 +674,61 @@ export default function Business({ team = false }: { team?: boolean }) {
     <div className="relative min-h-dvh overflow-x-clip bg-night-950">
       {/* The night behind the page, dressed for the chosen film style; the films play in their own frames. */}
       <div className={`pointer-events-none absolute inset-0 transition-opacity ${skyDip ? "opacity-30 duration-150" : "opacity-100 duration-500"}`}>
-        <SceneCanvas mode="stage" film={midnightFilm} data={skyData} stageRef={stageRef} stageKey={stageKey} />
+        <SceneCanvas mode="stage" film={midnightFilm} data={skyData} stageRef={stageRef} asideRef={asideRef} stageKey={stageKey} />
       </div>
       {/* Behind the forms the night steps back, so the fields read clearly. */}
       <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-night-950 transition-opacity duration-500 ${forms ? "opacity-50" : "opacity-0"}`} />
 
       <main
-        className={`relative mx-auto flex w-full max-w-[30rem] flex-col px-6 pt-[max(1rem,env(safe-area-inset-top))] md:max-w-[34rem] ${screen === "share" ? "pb-16" : "pb-40 md:pb-16"}`}
+        className={`relative mx-auto flex w-full max-w-[30rem] flex-col px-6 pt-[max(1rem,env(safe-area-inset-top))] md:max-w-[34rem] ${screen === "film" ? "lg:max-w-[64rem]" : ""} ${screen === "share" || screen === "film" ? "pb-16" : "pb-40 md:pb-16"}`}
       >
-        <StepRail step={step} onGo={(s) => go(s)} />
+        {/* On a computer the film step is wider; the step list keeps its width, in line with the heading. */}
+        <div className="lg:max-w-[31rem]">
+          <StepRail step={step} onGo={(s) => go(s)} />
+        </div>
 
         <form onSubmit={submit} noValidate className="mt-6">
           <div key={screen} className="swap-in">
             {screen === "film" && (
-              <>
-                <ScreenHead hero eyebrow={team ? "Team · on a business's behalf" : "For businesses · free"} title={team ? "A business's New Year film" : "Your New Year film, with your logo"}>
-                  Pick a style. Every one turns 2026 into 2027, then shows your logo.
-                </ScreenHead>
+              // A phone: the heading, the film, then the style's words with the gold button right under them.
+              // A computer: the words and the button beside the film, so all of it is on the first screen.
+              <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-16">
+                <div className="lg:col-start-1 lg:row-start-2">
+                  <ScreenHead hero eyebrow={team ? "Team · on a business's behalf" : "For businesses · free"} title={team ? "A business's New Year film" : "Your New Year film, with your logo"}>
+                    Pick a style. Every one turns 2026 into 2027, then shows your logo.
+                  </ScreenHead>
+                </div>
 
                 {/* Ten ways for 2026 to turn into 2027 before the logo; Previous and Next play each one. */}
-                <section aria-label="Film style" className="mt-6">
+                <section aria-label="Film style" className="mt-5 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:self-center">
                   <div ref={stageRef} className="flex items-center justify-center gap-3">
                     <StyleArrow dir={-1} label={`Previous style: ${FILM_STYLES[(styleIndex + FILM_STYLES.length - 1) % FILM_STYLES.length].name}`} onClick={() => stepStyle(-1)} />
-                    <div className={`${FILM_FRAME} rounded-[1rem] ${PICK_BOX}`}>
+                    <div className={`${FILM_FRAME} rounded-[1rem] ${FILM_BOX}`}>
                       <FilmPreview data={previewData} playKey={styleIndex} label={`The ${filmStyle.name} film: ${filmStyleLine(filmStyle.id, previewData.branding.businessName)}`} />
                       <span aria-hidden="true" className="star-ring pointer-events-none absolute inset-0 rounded-[1rem]" />
                     </div>
                     <StyleArrow dir={1} label={`Next style: ${FILM_STYLES[(styleIndex + 1) % FILM_STYLES.length].name}`} onClick={() => stepStyle(1)} />
                   </div>
-                  <div aria-live="polite" className="mt-4 flex flex-col items-center text-center">
-                    <p className="text-[0.85rem] tabular-nums text-ink-faint">
-                      {styleIndex + 1} of {FILM_STYLES.length}
-                    </p>
-                    <p className="mt-1 font-display text-[1.6rem] font-semibold leading-tight text-starlight">{filmStyle.name}</p>
-                    <p className="mt-1 max-w-[34ch] text-[0.95rem] leading-snug text-ink-dim text-pretty">{filmStyle.line}</p>
-                  </div>
                 </section>
-              </>
+
+                {/* The style being shown, and the button that chooses it: one gold action, beside what it acts on. */}
+                <div ref={asideRef} className="mt-3 flex flex-col items-center text-center lg:col-start-1 lg:row-start-3 lg:mt-8 lg:max-w-[31rem] lg:items-start lg:border-t lg:border-starlight/15 lg:pt-7 lg:text-left">
+                  <div aria-live="polite" className="flex flex-col items-center lg:items-start">
+                    <p className="text-[0.85rem] tabular-nums text-ink-faint">
+                      Style {styleIndex + 1} of {FILM_STYLES.length}
+                    </p>
+                    <p className="mt-0.5 font-display text-[1.5rem] font-semibold leading-tight text-starlight lg:text-[2rem]">{filmStyle.name}</p>
+                    <p className="mt-1 max-w-[34ch] text-[0.95rem] leading-snug text-ink-dim text-pretty lg:max-w-[40ch] lg:text-[1rem]">{filmStyle.line}</p>
+                  </div>
+                  <div className="mt-4 flex w-full flex-col items-center gap-2 lg:mt-6 lg:w-auto lg:flex-row lg:gap-4">
+                    <Button type="submit" variant="flame" className="w-full max-w-[24rem] lg:w-auto">
+                      Choose this style
+                      <ChevronRight className="size-5" strokeWidth={2} aria-hidden="true" />
+                    </Button>
+                    <p className="text-[0.88rem] text-ink-faint">{team ? "Next: the business's details" : "Next: your business details"}</p>
+                  </div>
+                </div>
+              </div>
             )}
 
             {screen === "business" && (
@@ -1160,9 +1186,10 @@ export default function Business({ team = false }: { team?: boolean }) {
             )}
           </div>
 
-          {/* One gold button per step. On a phone it rides at the foot of the screen; on a computer it follows the form. */}
-          {screen !== "share" && (
-            <StepBar onBack={screen === "film" ? undefined : back} error={saveError}>
+          {/* One gold button per step. On a phone it rides at the foot of the screen; on a computer it follows the form.
+              The film step has its own, under the style being shown. */}
+          {screen !== "share" && screen !== "film" && (
+            <StepBar onBack={back} error={saveError}>
               <Button
                 type="submit"
                 variant="flame"
@@ -1170,12 +1197,7 @@ export default function Business({ team = false }: { team?: boolean }) {
                 disabled={(screen === "business" && logoBusy) || (screen === "preview" && (stage !== "idle" || logoBusy))}
                 aria-busy={screen === "preview" && stage !== "idle"}
               >
-                {screen === "film" ? (
-                  <>
-                    Next: your details
-                    <ChevronRight className="size-5" strokeWidth={2} aria-hidden="true" />
-                  </>
-                ) : screen === "business" ? (
+                {screen === "business" ? (
                   logoBusy ? (
                     "Preparing your logo…"
                   ) : (
@@ -1271,7 +1293,7 @@ function ScreenHead({ eyebrow, title, hero = false, children }: { eyebrow: strin
         id="screen-title"
         tabIndex={-1}
         className={`mt-2 font-display font-semibold tracking-[-0.02em] text-starlight text-balance focus:outline-none ${
-          hero ? "text-[2.5rem] leading-[1] sm:text-[3rem]" : "text-[2.15rem] leading-[1.02] sm:text-[2.5rem]"
+          hero ? "text-[2rem] leading-[1.03] min-[400px]:text-[2.25rem] sm:text-[3rem] sm:leading-[1]" : "text-[2.15rem] leading-[1.02] sm:text-[2.5rem]"
         }`}
       >
         {title}
@@ -1285,7 +1307,7 @@ function ScreenHead({ eyebrow, title, hero = false, children }: { eyebrow: strin
 function StageMark({ stageRef }: { stageRef: React.RefObject<HTMLDivElement | null> }) {
   return (
     <div ref={stageRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
-      <div className={`aspect-[9/16] ${PICK_BOX}`} />
+      <div className={`aspect-[9/16] ${FILM_BOX}`} />
     </div>
   );
 }

@@ -6,6 +6,8 @@ export interface FilmRenderer {
   showInvite: boolean;
   setData(data: SceneData): void;
   resize(width: number, height: number, region?: Rect): void;
+  /** Stage mode: words set beside the stage (canvas pixels), which the page's backdrop scene keeps out of; null for none. */
+  keepClear?(aside: Rect | null): void;
   /** A pure function of the data and the time, so the page and the video are the same frames. */
   draw(t: number): void;
 }

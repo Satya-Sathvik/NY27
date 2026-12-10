@@ -15,6 +15,8 @@ interface Props {
   reserveBottom?: number;
   /** Stage mode: element whose box the film's centrepiece and the name should occupy. */
   stageRef?: React.RefObject<HTMLElement | null>;
+  /** Stage mode: words set beside `stageRef`, which the backdrop's scene keeps out of (the studio's film step on a computer). */
+  asideRef?: React.RefObject<HTMLElement | null>;
   /** Stage mode: change this when `stageRef` points at another element (or it moved), to follow it. */
   stageKey?: unknown;
   /** Changing this restarts playback from t = 0. */
@@ -48,7 +50,7 @@ function clearEasing(canvas: HTMLCanvasElement, backdrop: HTMLCanvasElement | nu
  * Diwali floor on old links) extends to every edge while the greeting itself is
  * laid out in its frame.
  */
-export function SceneCanvas({ mode, data, reserveBottom = 0, stageRef, stageKey, playKey = 0, skipKey = 0, skipTo = 0, onTime, className = "", label, film = midnightFilm }: Props) {
+export function SceneCanvas({ mode, data, reserveBottom = 0, stageRef, asideRef, stageKey, playKey = 0, skipKey = 0, skipTo = 0, onTime, className = "", label, film = midnightFilm }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<FilmRenderer | null>(null);
   const startRef = useRef(0);
@@ -90,6 +92,10 @@ export function SceneCanvas({ mode, data, reserveBottom = 0, stageRef, stageKey,
         region = { x: (b.left - box.left) * dpr, y: (b.top - box.top) * dpr, w: b.width * dpr, h: b.height * dpr };
       }
       renderer.resize(W, H, region);
+      if (mode === "stage") {
+        const a = asideRef?.current?.getBoundingClientRect();
+        renderer.keepClear?.(a && a.width > 0 ? { x: (a.left - box.left) * dpr, y: (a.top - box.top) * dpr, w: a.width * dpr, h: a.height * dpr } : null);
+      }
       renderer.setData(dataRef.current);
       // Resizing clears the canvas; repaint the last frame (still frames never tick again).
       if (readyRef.current) renderer.draw(lastTRef.current);
@@ -106,6 +112,7 @@ export function SceneCanvas({ mode, data, reserveBottom = 0, stageRef, stageKey,
       if (!ro) return;
       ro.disconnect();
       if (stageRef?.current) ro.observe(stageRef.current);
+      if (asideRef?.current) ro.observe(asideRef.current);
       if (mode === "stage") ro.observe(canvas);
     };
     observe();
@@ -120,7 +127,7 @@ export function SceneCanvas({ mode, data, reserveBottom = 0, stageRef, stageKey,
       cancelAnimationFrame(raf);
       relayoutRef.current = null;
     };
-  }, [mode, appliedReserve, stageRef, film]);
+  }, [mode, appliedReserve, stageRef, asideRef, film]);
 
   // The stage box is another element now (or moved without resizing): measure it again.
   useEffect(() => {

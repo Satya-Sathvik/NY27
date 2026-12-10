@@ -171,6 +171,10 @@ export class MidnightRenderer implements FilmRenderer {
   private tint: (rgb: Rgb) => Rgb = (rgb) => rgb;
   /** In stage mode, the box the page gave (canvas pixels). */
   private region: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  /** In stage mode, words beside the picker (canvas pixels): the backdrop's scene stays on the picker's side of them. */
+  private aside: Rect | null = null;
+  /** Where the backdrop is drawn when it fades in beside the words (made on first use). */
+  private asideLayer: HTMLCanvasElement | null = null;
   /** In stage mode, the dial's offset centred alone (`bare`) and with the name under it (`named`). */
   private stageOy = { bare: 0, named: 0 };
   /** The move between them: 1 makes room for the name; it eases from `from` since `at`. */
@@ -1734,14 +1738,58 @@ export class MidnightRenderer implements FilmRenderer {
     }
   }
 
-  /** The chosen style's world behind the page, crossfading from the last one. */
+  keepClear(aside: Rect | null) {
+    this.aside = aside && aside.w > 4 && aside.h > 4 ? aside : null;
+  }
+
+  /**
+   * The chosen style's world behind the page, crossfading from the last one. When words sit
+   * beside the picker (the studio's film step on a computer), the scene is composed in the
+   * picker's side of the page only and fades in across the gap between them, so the words
+   * stay on plain sky. (The scenes only add light or paint over, so drawing them on a layer
+   * first looks the same.)
+   */
   private drawBackdrop(c: CanvasRenderingContext2D, t: number, k: number) {
     const amb = this.ambience;
     const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const intro = still ? 1 : ease.out(seg(t, [0.2, 1.6]));
-    const env = { W: this.W, H: this.H, t, region: this.region };
-    if (amb.from) drawAmbience(c, amb.from, env, (1 - k) * intro);
-    drawAmbience(c, amb.style, env, k * intro);
+    const r = this.region;
+    const a = this.aside;
+    const edge = a ? a.x + a.w : 0;
+    if (!a || r.w <= 4 || edge >= r.x) {
+      const env = { W: this.W, H: this.H, t, region: r };
+      if (amb.from) drawAmbience(c, amb.from, env, (1 - k) * intro);
+      drawAmbience(c, amb.style, env, k * intro);
+      amb.drawn = true;
+      return;
+    }
+    const layer = this.asideLayer ?? (this.asideLayer = document.createElement("canvas"));
+    if (layer.width !== this.W || layer.height !== this.H) {
+      layer.width = this.W;
+      layer.height = this.H;
+    }
+    const lc = layer.getContext("2d");
+    if (!lc) return;
+    lc.setTransform(1, 0, 0, 1, 0, 0);
+    lc.globalCompositeOperation = "source-over";
+    lc.globalAlpha = 1;
+    lc.clearRect(0, 0, this.W, this.H);
+    const x0 = Math.round(edge);
+    lc.save();
+    lc.translate(x0, 0);
+    const env = { W: this.W - x0, H: this.H, t, region: { ...r, x: r.x - x0 } };
+    if (amb.from) drawAmbience(lc, amb.from, env, (1 - k) * intro);
+    drawAmbience(lc, amb.style, env, k * intro);
+    lc.restore();
+    // nothing at the words' edge, all of it by the picker's
+    const fade = lc.createLinearGradient(edge, 0, r.x, 0);
+    fade.addColorStop(0, "rgba(0,0,0,1)");
+    fade.addColorStop(1, "rgba(0,0,0,0)");
+    lc.globalCompositeOperation = "destination-out";
+    lc.fillStyle = fade;
+    lc.fillRect(0, 0, r.x, this.H);
+    lc.globalCompositeOperation = "source-over";
+    c.drawImage(layer, 0, 0);
     amb.drawn = true;
   }
 
