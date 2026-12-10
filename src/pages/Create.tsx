@@ -42,7 +42,7 @@ const SHORT_STYLE: Record<WishStyle, string> = {
   warm: "Warm",
   cheerful: "Joyful",
   family: "Family",
-  playful: "Heartfelt",
+  playful: "Hopeful",
 };
 
 /** The maker: a name, a wish and a signature become a New Year 2027 film. */

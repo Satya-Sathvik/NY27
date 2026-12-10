@@ -3,7 +3,7 @@ import type { WishStyle } from "./greeting.ts";
 /**
  * Wishes for a business to send its customers, team and partners: the same four
  * styles as the personal maker ("family" reads "Clients" there, and "playful" is
- * "Heartfelt"), in a voice a business can honestly use: soothing and heartfelt,
+ * "Hopeful"), in a voice a business can honestly use: soothing and heartfelt,
  * never techy (the user's request, 10 Dec 2026). "Another wish" cycles through each list.
  *
  * The film's closing already says "Happy New Year 2027" and signs off "Warm New Year
@@ -36,11 +36,11 @@ export const BUSINESS_WISHES: Record<WishStyle, string[]> = {
     "May your home be filled with laughter, your table with loved ones and your year with peace.",
   ],
   playful: [
-    "You are the reason we love what we do. Thank you for believing in us. May 2027 give back all the trust you gave.",
-    "Some customers become friends. Thank you for being one of ours. Wishing you a year full of love and light.",
-    "Thank you for letting us be a small part of your story. May this year bring you everything your heart hopes for.",
-    "We never take your trust for granted, not for a single day. Wishing you and your loved ones a year of peace and joy.",
-    "Our year was brighter because you were in it. May 2027 be just as kind to you.",
-    "Thank you for every kind word and every recommendation. May the year ahead be as generous to you as you have been to us.",
+    "May 2027 open new doors for you and bring every plan you are nurturing within reach. Thank you for being with us.",
+    "Here's to fresh starts, new chapters and the quiet hope that the best is still ahead, for you and for us.",
+    "May the year ahead turn your hopes into plans and your plans into happy milestones. We're grateful to grow alongside you.",
+    "Thank you for a year of trust. May 2027 bring you new beginnings worth celebrating, at home and at work.",
+    "May every new morning of the year ahead bring you a little closer to the things you are hoping for.",
+    "We're looking forward to all the new year holds, and we're so glad you'll be part of it.",
   ],
 };

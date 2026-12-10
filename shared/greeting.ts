@@ -8,8 +8,8 @@ export const STYLE_LABELS: Record<WishStyle, string> = {
   warm: "Warm and soothing",
   cheerful: "Short and joyful",
   family: "Family and togetherness",
-  // the id stays "playful" because saved greetings store it; the words are heartfelt now
-  playful: "Straight from the heart",
+  // the id stays "playful" because saved greetings store it; the words are hopeful now
+  playful: "Hope and new beginnings",
 };
 
 /** Which film a greeting plays. Diwali is the default, so greetings made before New Year existed still open. */

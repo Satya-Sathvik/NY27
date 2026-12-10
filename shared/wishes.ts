@@ -6,7 +6,8 @@ import type { WishStyle } from "./greeting.ts";
 //
 // The voice is soothing and heartfelt, never techy (the user's request, 10 Dec 2026).
 // None says "Happy New Year": the film's closing already does. The style id "playful"
-// is the heartfelt list now; the id stays because saved greetings store it.
+// is the hopeful list now (new beginnings and dreams, the user's choice, 10 Dec 2026);
+// the id stays because saved greetings store it.
 export const CURATED_WISHES: Record<WishStyle, string[]> = {
   warm: [
     "May 2027 be gentle with you, and bring calm mornings, an easy heart and a peace that stays all year.",
@@ -45,16 +46,16 @@ export const CURATED_WISHES: Record<WishStyle, string[]> = {
     "Wishing your whole family a new year as warm as a mother's hug.",
   ],
   playful: [
-    "Thank you for being one of the best parts of my life. May 2027 love you back as much as you deserve.",
-    "You make the world softer just by being in it. May this year give you every bit of that kindness back.",
-    "If I could give you one thing this year, it would be to see yourself the way the people who love you do.",
-    "Through every high and every low, I am so grateful for you. May 2027 be your most beautiful year yet.",
-    "May this year heal what hurt, keep what is precious and bring you everything your heart has quietly wished for.",
-    "Some people make every year brighter, and you are one of them. Wishing you all the love in the world.",
-    "However far apart we are, you are always close to my heart. Wishing you a year full of love.",
-    "May 2027 bring you the peace you give others, the joy you deserve and a love that never runs out.",
-    "You have carried so much, with so much grace. May this year carry you a little, too.",
-    "I hope this year surprises you with how deeply you are loved.",
+    "May 2027 open new doors, bring your dreams within reach and give you the courage to walk through them.",
+    "Here's to fresh starts and the quiet hope that the best is still ahead.",
+    "May this year turn your hopes into plans and your plans into happy memories.",
+    "Whatever 2026 asked of you, may 2027 give you the chance to begin again, lighter and brighter.",
+    "May every new morning of 2027 remind you that beautiful things are still on their way.",
+    "Wishing you a year that brings back the dreams you set aside, and brings them closer than ever.",
+    "May the year ahead hold more answers than questions, and more hope than worry.",
+    "Here's to the year your patience pays off and your hard work blooms.",
+    "May 2027 be the year you discover how much more you can become.",
+    "Wishing you new paths, kind beginnings and a horizon that keeps getting brighter.",
   ],
 };
 

@@ -78,7 +78,7 @@ Suggested wish styles:
 - Warm and traditional
 - Short and cheerful
 - Family and togetherness
-- Heartfelt (replaced "light, playful, and tech-inspired" on 10 Dec 2026, at the user's request: every wish is soothing and heartfelt)
+- Hopeful: new beginnings and dreams (replaced "light, playful, and tech-inspired" on 10 Dec 2026, at the user's request: every wish is soothing and heartfelt, never techy)
 
 Requirements:
 

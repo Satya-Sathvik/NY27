@@ -32,7 +32,7 @@ const SHORT_STYLE: Record<WishStyle, string> = {
   warm: "Warm",
   cheerful: "Joyful",
   family: "Clients",
-  playful: "Heartfelt",
+  playful: "Hopeful",
 };
 
 const field = "w-full bg-transparent text-[1.2rem] font-medium leading-tight text-starlight placeholder:text-ink-faint focus:outline-none";
