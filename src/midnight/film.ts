@@ -2,6 +2,8 @@ import type { Film } from "../greeting/film.ts";
 import { DURATION, MidnightRenderer, STAGE_SETTLE, STILL_FRAME } from "./renderer.ts";
 import { renderMidnightMusic } from "./score.ts";
 import { loadLogo } from "../greeting/logo.ts";
+import { fireworksFrom } from "./styles.ts";
+import { filmStyleOf } from "../../shared/filmStyles.ts";
 
 /** Faces wait at most this long; past it the film draws in whatever has arrived. */
 const FONT_WAIT_MS = 3000;
@@ -36,5 +38,9 @@ export const midnightFilm: Film = {
       // draw with whatever loaded
     }
   },
-  renderMusic: renderMidnightMusic,
+  // a business's film plays no firework it doesn't draw
+  renderMusic: (data) => {
+    const style = filmStyleOf(data?.look);
+    return renderMidnightMusic(data ? fireworksFrom(style, Boolean(data.branding) || style !== "mandala") : 0);
+  },
 };

@@ -6,7 +6,8 @@
  * - a warm suspended pad and a music-box line while the dial draws itself;
  * - a clock tick as the hour bead passes each hour, and a breath rising to midnight;
  * - the midnight bell, and the pad opening into D major;
- * - a soft thump and a crackle for every firework;
+ * - a soft thump and a crackle for every firework the film draws (a business's film has
+ *   none, except the Firework Crown's after its crown is set);
  * - a bright celesta tune over D, Bm, G, A, a harp's sweep as the name blooms;
  * - a closing chord of bells.
  *
@@ -193,11 +194,18 @@ function makeImpulse(ctx: Ctx, seconds: number): AudioBuffer {
   return buf;
 }
 
-let cached: Promise<AudioBuffer> | null = null;
+const cached = new Map<string, Promise<AudioBuffer>>();
 
-export function renderMidnightMusic(): Promise<AudioBuffer> {
-  if (cached) return cached;
-  cached = (async () => {
+/**
+ * The score, composed once per kind of film. `fireworksFrom` is when the film's fireworks
+ * start, or null for none (fireworksFrom in styles.ts): a burst's thump plays only where one
+ * is drawn.
+ */
+export function renderMidnightMusic(fireworksFrom: number | null = 0): Promise<AudioBuffer> {
+  const key = String(fireworksFrom);
+  const known = cached.get(key);
+  if (known) return known;
+  const job = (async () => {
     const sr = MUSIC_SAMPLE_RATE;
     const ctx = new OfflineAudioContext(2, Math.ceil(DURATION * sr), sr);
     const master = ctx.createGain();
@@ -265,6 +273,7 @@ export function renderMidnightMusic(): Promise<AudioBuffer> {
 
     // The fireworks, each where it bursts.
     filmBursts(1).forEach((b, i) => {
+      if (fireworksFrom === null || b.at < fireworksFrom) return;
       const life = PHYSICS[b.kind].life;
       const near = b.radius / 380;
       firework(ctx, bus, noise, b.at, life, 0.16 * near + 0.05, b.kind === "crackle" ? 0.05 : 0.025, 900 + i * 37);
@@ -297,8 +306,7 @@ export function renderMidnightMusic(): Promise<AudioBuffer> {
 
     return ctx.startRendering();
   })();
-  cached.catch(() => {
-    cached = null;
-  });
-  return cached;
+  cached.set(key, job);
+  job.catch(() => cached.delete(key));
+  return job;
 }

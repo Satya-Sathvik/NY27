@@ -125,7 +125,7 @@ async function encodeWithWebCodecs(
 
   const audioConfig = await pickAudioEncoder();
   // The score is synthesised while the frames are drawn, not before them: the video is ready seconds sooner.
-  const musicReady: Promise<AudioBuffer | null> = audioConfig ? film.renderMusic().catch(() => null) : Promise.resolve(null);
+  const musicReady: Promise<AudioBuffer | null> = audioConfig ? film.renderMusic(data).catch(() => null) : Promise.resolve(null);
 
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({

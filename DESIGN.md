@@ -294,21 +294,22 @@ The official Interioring mark (the unaltered `MARK_PATH` from `src/greeting/bran
 ### Midnight Film (signature)
 Seconds: sky 0–1.8; opening title out 0.7–1.4; dial 0.45–2.3, ticks 0.7–2.6, rosette 1.1–3.5, "2026" 2.4–3.3; the hour bead runs the dial 3.6–5.6, quickening; the 6 rolls to 7 at 5.3–5.72; midnight at 5.6 with a chime ring to 7.1; eleven seeded bursts 5.85–12.45 (peony, ring, willow, crackle), all out before 14s; name blooms 8.0–9.2 with a shimmer 8.45–9.75; wish 9.1–10.2; sender 10.1–10.8; gift-first closing 11.7–12.8, then "Happy New Year 2027 / May your lives and homes shine brighter.", the lockup, and in the video only the invitation. The maker preview runs a quicker stage timeline already in 2027, settling at 3.3s, with a quiet idle burst beside the dial every 3.2s. Reduced motion shows the still at 10.9s.
 
-**A business's logo: the spark signature.** In a business's film the logo arrives as a signature written in light:
-- The 2027 breaks into ninety sparks (6.6s in the mandala).
-- They fly out and then home to points on the logo's own edges, tracing it in one sweep (landing by 7.45s).
-- The logo lands on a plate shaped to it: a medallion for a square mark, a long pill for a wordmark, an arch for a stacked logo. The plate is ivory for a dark logo, night blue for a light one, and the logo's own background colour for an opaque one.
+**A business's film: each one its own.** A business's film has no chime ring and no confetti, and only the Firework Crown has fireworks (from 7.3s). Each film brings the logo in its own way and sets it in a holder from its own world (`src/midnight/holders.ts`):
 
-The plate's layers, from the back:
-1. A breathing glow in the style's light.
-2. Twelve rays, long and short, that flare and rest at a third.
-3. The plate, filling from its centre, with a faint enamel gradient.
-4. The logo, never cropped.
-5. One diagonal sheen at 8.1s.
-6. The rim: a burnished line, engraved ticks with every fifth longer like the dial's, turning once a minute, and a hairline.
-7. One ring of light outward.
+| Film | Midnight | The logo arrives in | The sky after |
+|---|---|---|---|
+| Midnight Mandala | the hour ring fills with gold, the hands meet at twelve | the petals fold shut over 2027 (6.0–6.5s) and bloom open (6.55–7.35s) round a medallion | golden motes circle the dial |
+| Champagne Toast | the flutes clink in a puff of fizz | a glass bubble rising from the clink to the year's place | bubbles through a rosé haze |
+| Golden Doors | the doors swing open, light spills over the floor | the doorway's light: a silhouette, then lit from the front | dust in the beam |
+| City Windows | every window dark for a heartbeat, then all lit at once | a rooftop neon sign, cyan outside and magenta in, flickering on | two searchlights |
+| Sky Lanterns | every flame swells and a flight is let go | a great paper lantern, the logo glowing through its paper | lanterns shrinking as they rise |
+| Constellation | a shooting star across the sky | the logo's own outline in stars, joined dot to dot, then a plate in starlight | a turning star-chart ring, an aurora |
+| Firework Crown | a rocket bursts into a crown of light | twelve embers settling as the jewels of a ring, a crown on top | ruby, emerald and gold bursts |
+| Calendar Flip | the 31 December page tears away | a wax seal pressed onto the new page's corner | old pages drifting down |
+| Gift Unwrap | the bow unties, the lid lifts | an ivory gift tag on a ribbon from the box, swinging to rest | ribbon curls |
+| Moon Arch | the clouds in the window part | the moon's face, waxing from a crescent to full | thin clouds, rippling water |
 
-The rim and rays are measured in the plate's size (line +3.6%, ticks +10.7%, hairline +18%), and every colour comes from the style's palette.
+Inside every holder the logo sits on a plate shaped to it: a medallion for a square mark, a long pill for a wordmark, an arch for a stacked logo. The plate is ivory for a dark logo, night blue for a light one, and the logo's own background colour for an opaque one. A hard plate (medallion, sign, chart, crown, seal, tag) fills from its centre; a soft one (bubble, doorway, lantern, moon) melts into what holds it. The logo is never cropped. Only the mandala's medallion keeps the engraved ticks, every fifth longer like the dial's, turning once a minute; every colour comes from the style's palette.
 
 ### Scoped exceptions (not the main system)
 - **`html.diwali`** (`src/greeting/diwali.css`): restores the Diwali 2026 palette (red-oxide grounds #140703–#86341f, rice-powder #f4efe4, flame gold #ffc95c, alert #ff9a7a), Eczar as display, a powder ring and no glint, for old Diwali greeting links until they expire. Do not extend it.

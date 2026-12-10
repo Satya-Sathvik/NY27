@@ -26,5 +26,6 @@ export interface Film {
   stillFrame: number;
   create(canvas: HTMLCanvasElement, mode: RenderMode): FilmRenderer;
   loadFonts(data: SceneData): Promise<void>;
-  renderMusic(): Promise<AudioBuffer>;
+  /** The score for this greeting (a business's film may sound different: no fireworks). */
+  renderMusic(data?: SceneData): Promise<AudioBuffer>;
 }

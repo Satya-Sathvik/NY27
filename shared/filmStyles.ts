@@ -9,16 +9,16 @@
  * business's greeting) and the renderer (which draws it).
  */
 export const FILM_STYLES = [
-  { id: "mandala", name: "Midnight Mandala", line: "The dial counts to midnight, 2026 turns to 2027, and your logo takes the centre." },
-  { id: "toast", name: "Champagne Toast", line: "Two glasses clink at midnight, 2026 turns to 2027, and your logo appears in its place." },
-  { id: "doors", name: "Golden Doors", line: "2026 turns to 2027 on an arched door, which then opens onto your logo in golden light." },
-  { id: "windows", name: "City Windows", line: "A skyline lights up window by window as 2026 turns to 2027, and your logo shines above it." },
-  { id: "lanterns", name: "Sky Lanterns", line: "Lanterns rise as 2026 turns to 2027, and your logo floats up into its place." },
-  { id: "stars", name: "Constellation", line: "Stars join into a ring, 2026 turns to 2027 inside it, and then your logo appears." },
-  { id: "crown", name: "Firework Crown", line: "2026 turns to 2027, a rocket bursts into a crown of light, and your logo appears inside it." },
-  { id: "calendar", name: "Calendar Flip", line: "The page for 31 December 2026 flips to 1 January 2027, and your logo seals it." },
-  { id: "gift", name: "Gift Unwrap", line: "2026 turns to 2027 above a gift, the gift opens, and your logo rises out of it." },
-  { id: "moon", name: "Moon Arch", line: "2026 turns to 2027 in an arched window, then your logo rises there like the moon." },
+  { id: "mandala", name: "Midnight Mandala", line: "The dial counts to midnight, then its petals fold shut over 2027 and bloom open with your logo at the heart." },
+  { id: "toast", name: "Champagne Toast", line: "Two glasses clink at midnight, and a bubble rises out of the fizz with your logo floating inside it." },
+  { id: "doors", name: "Golden Doors", line: "2026 turns to 2027 on an arched door, the doors swing open, and your logo stands in the light." },
+  { id: "windows", name: "City Windows", line: "The city goes dark at midnight and lights up all at once, and your logo flickers on in a neon sign above it." },
+  { id: "lanterns", name: "Sky Lanterns", line: "Every lantern is let go at midnight, and one great lantern rises with your logo glowing through its paper." },
+  { id: "stars", name: "Constellation", line: "A shooting star crosses the sky at midnight, and the stars draw your logo, dot to dot." },
+  { id: "crown", name: "Firework Crown", line: "A rocket bursts into a crown of light, its embers settle as jewels round your logo, and fireworks follow." },
+  { id: "calendar", name: "Calendar Flip", line: "The page for 31 December 2026 tears away to 1 January 2027, and a wax seal presses your logo on." },
+  { id: "gift", name: "Gift Unwrap", line: "The bow unties at midnight, the lid lifts, and your logo rises out of the box on a gift tag." },
+  { id: "moon", name: "Moon Arch", line: "The clouds part in an arched window, and your logo rises there on the face of the moon." },
 ] as const;
 
 export type FilmStyleId = (typeof FILM_STYLES)[number]["id"];

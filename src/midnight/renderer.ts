@@ -40,8 +40,9 @@ import {
 } from "./timeline.ts";
 import { filmStyleOf, type FilmStyleId } from "../../shared/filmStyles.ts";
 import { drawAmbience, isNightLook, nightStyleOf } from "./ambience.ts";
-import { FILM_STYLE_SCENES, LOGO_IN, MANDALA_SIGN, STYLE_REST, scaleIn, CHAMP as SCENE_CHAMP, GOLD as SCENE_GOLD, PALE as SCENE_PALE, type BadgePose, type FilmStyle, type Paint, type Signature } from "./styles.ts";
-import { RIM, plateFor, platePerimeter, platePoint, plateReach, tracePlate, type Plate } from "./plate.ts";
+import { FILM_STYLE_SCENES, MANDALA_REVEAL, STYLE_REST, fireworksFrom, scaleIn, CHAMP as SCENE_CHAMP, GOLD as SCENE_GOLD, PALE as SCENE_PALE, type BadgePose, type FilmStyle, type Paint, type Reveal } from "./styles.ts";
+import { plateFor, type Plate } from "./plate.ts";
+import { drawHolder } from "./holders.ts";
 import { hexRgb, makeTint, paletteOf, type FilmPalette } from "./palettes.ts";
 
 export { DURATION, STAGE_SETTLE, STILL_FRAME } from "./timeline.ts";
@@ -63,16 +64,20 @@ export const CLOSING_LINE = "May your lives and homes shine brighter.";
 const BUSINESS_FROM = "Warm New Year wishes from";
 const CREATED_WITH = "Created with Interioring";
 
-/** A business's logo takes the dial's centre from the 2027 once midnight has struck (LOGO_IN, styles.ts). */
-const YEAR_OUT: readonly [number, number] = [6.55, 7.1];
+/** A business's logo takes the dial's centre from the 2027 once midnight has struck: the petals fold over the year as it goes. */
+const YEAR_OUT: readonly [number, number] = [6.1, 6.5];
 /** The mandala's year, in frame units. */
 const MANDALA_YEAR = { x: 540, y: 700, size: 84 };
-/** The logo's rays and ring of light stop short of this (frame units): the words are below. */
-const WORDS_TOP = 1100;
+/**
+ * A business's mandala (the user's design, 10 Dec 2026): the rosette's petals fold shut over the
+ * 2027 like a bud, then bloom open with the logo's medallion at the heart.
+ */
+const FOLD: readonly [number, number] = [6.0, 6.5];
+const BLOOM: readonly [number, number] = [6.55, 7.35];
+/** How small the bud folds. */
+const BUD = 0.36;
 /** A year turned to a silhouette against light (the Golden Doors with no logo). */
 const SILHOUETTE: Rgb = [26, 20, 46];
-const CREAM: Rgb = [251, 248, 241];
-const LANTERN_GLOW: Rgb = [255, 190, 90];
 /** The champagne bubbles' rim on the midnight sky (a style's palette gives its own line). */
 const BUBBLE: Rgb = [255, 236, 190];
 
@@ -94,6 +99,8 @@ const ease = {
   out: (x: number) => 1 - Math.pow(1 - x, 3),
   expo: (x: number) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x)),
   inOut: (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  /** Out, with a small overshoot. */
+  back: (x: number) => 1 + 2.1 * Math.pow(x - 1, 3) + 1.1 * Math.pow(x - 1, 2),
 };
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const rgba = ([r, g, b]: Rgb, a: number) => `rgba(${r},${g},${b},${a < 0 ? 0 : a > 1 ? 1 : a})`;
@@ -109,22 +116,6 @@ function ctx2d(c: HTMLCanvasElement): CanvasRenderingContext2D {
   const ctx = c.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D is not available");
   return ctx;
-}
-
-/** Where the spark signature is, beat by beat (each 0 to 1). */
-interface Beat {
-  /** The plate filling from its centre. */
-  fill: number;
-  /** The logo showing on it. */
-  resolve: number;
-  /** The crown of rays: 1 at its flare, a third at rest. */
-  rays: number;
-  /** The rim's ticks, lit in one sweep. */
-  ticks: number;
-  /** The ring of light breaking outward; -1 for none. */
-  pulse: number;
-  /** The sheen's sweep across it; outside 0 to 1, none. */
-  sheen: number;
 }
 
 interface Star {
@@ -187,10 +178,8 @@ export class MidnightRenderer implements FilmRenderer {
     drawn: false,
   };
   private stars: Star[] = [];
-  /** The spark signature's workings: each logo's plate per style, the year's figures, a spark's head. */
-  private plates = new WeakMap<Signature, { art: LogoArt; plate: Plate }>();
-  private glyphs: ReadonlyArray<readonly [number, number]> | null = null;
-  private sprite: { style: FilmStyleId; canvas: HTMLCanvasElement } | null = null;
+  /** Each logo's plate, per film (shaped to the logo in the room the film gives it). */
+  private plates = new WeakMap<Reveal, { art: LogoArt; plate: Plate }>();
   private dialSprite: HTMLCanvasElement | null = null;
   private roseSprite: HTMLCanvasElement | null = null;
   private orbitSprite: HTMLCanvasElement | null = null;
@@ -230,6 +219,19 @@ export class MidnightRenderer implements FilmRenderer {
   /** A business's film style, if it chose one other than the mandala (shared/filmStyles.ts). */
   private get style(): FilmStyle | null {
     return this.faded ? null : (FILM_STYLE_SCENES[filmStyleOf(this.data.look)] ?? null);
+  }
+
+  /**
+   * A business's greeting. Its film is its own (the user's request, 10 Dec 2026): no chime ring,
+   * no confetti, and fireworks only in a style that has them. A personal greeting keeps them all.
+   */
+  private get business(): boolean {
+    return Boolean(this.data.branding) || Boolean(this.style);
+  }
+
+  /** When this film's fireworks start, or null for none. */
+  private get fireworksFrom(): number | null {
+    return fireworksFrom(this.faded ? "mandala" : filmStyleOf(this.data.look), this.business);
   }
 
   setData(data: SceneData) {
@@ -553,7 +555,7 @@ export class MidnightRenderer implements FilmRenderer {
     this.orbitSprite = make((c, m) => this.drawOrbit(c, m, m, s, 1, 0));
   }
 
-  private drawMandala(c: CanvasRenderingContext2D, t: number, b: Build, level: number) {
+  private drawMandala(c: CanvasRenderingContext2D, t: number, b: Build, level: number, petals = { scale: 1, turn: 0, glow: 0 }) {
     const s = this.s;
     const cx = this.X(C.x);
     const cy = this.Y(C.y);
@@ -565,14 +567,20 @@ export class MidnightRenderer implements FilmRenderer {
       if (!this.dialSprite) this.buildSprites();
       const half = this.dialSprite!.width / 2;
       c.drawImage(this.dialSprite!, cx - half, cy - half);
-      for (const [sprite, angle] of [
-        [this.roseSprite!, rot],
-        [this.orbitSprite!, -rot * 0.6],
+      for (const [sprite, angle, k, glow] of [
+        [this.roseSprite!, rot + petals.turn, petals.scale, petals.glow],
+        [this.orbitSprite!, -rot * 0.6, 1, 0],
       ] as const) {
         c.save();
         c.translate(cx, cy);
         c.rotate(angle);
+        c.scale(k, k);
         c.drawImage(sprite, -half, -half);
+        // folded shut, the bud glows
+        if (glow > 0) {
+          c.globalAlpha = Math.min(1, level) * 0.7 * glow;
+          c.drawImage(sprite, -half, -half);
+        }
         c.restore();
       }
     } else {
@@ -735,7 +743,8 @@ export class MidnightRenderer implements FilmRenderer {
   private badgePose(t: number, ft: number): BadgePose {
     const stage = this.mode === "stage";
     const st = this.style;
-    if (!st) return scaleIn(C.x, C.y, t, stage ? STAGE_T.year : LOGO_IN);
+    // the mandala's medallion opens with the petals
+    if (!st) return scaleIn(C.x, C.y, t, stage ? STAGE_T.year : [BLOOM[0] + 0.05, BLOOM[1] + 0.25]);
     const pose = st.badge(ft);
     if (!stage) return pose;
     // on the maker's stage it rests in its place, growing in as the year would
@@ -744,42 +753,22 @@ export class MidnightRenderer implements FilmRenderer {
       ...pose,
       r: pose.r * lerp(0.55, 1, ease.expo(ap)),
       shown: pose.shown * ease.out(clamp01(ap * 1.5)),
-      pulse: pose.pulse < 0 ? -1 : seg(t, [STAGE_T.year[0] + 0.25, STAGE_T.year[0] + 1.5]),
     };
   }
 
   /**
-   * The business's logo, written in sparks: the spark signature (Signature, styles.ts).
-   * The year breaks into sparks. They trace the logo's own edges, and the logo lands on a
-   * plate shaped to fit it (plate.ts). The rays flare and the rim's ticks light in one
-   * sweep, then one sweep of light crosses the plate. On the maker's stage the plate simply
-   * rests, with no sparks.
+   * The business's logo, in the holder its film brings it in (holders.ts): a medallion at the
+   * mandala's heart, a glass bubble, a doorway's light, a neon sign, a paper lantern, a star chart,
+   * a jewelled crown, a wax seal, a gift tag or the moon. On the maker's stage it simply rests.
    */
   private drawBadge(c: CanvasRenderingContext2D, pose: BadgePose, t: number, ft: number) {
     const art = this.logo();
-    if (!art || this.faded) return;
+    if (!art || this.faded || pose.shown <= 0) return;
     const st = this.style;
-    const sign = st ? st.sign : MANDALA_SIGN;
-    const plate = this.plateOf(art, sign);
-    const stage = this.mode === "stage";
-    const L = sign.land;
-    // the sheen crosses once as the logo lands, then every 6 s on the held last frame
-    const sheen = (from: number) => (t < from ? 0 : ((t - from) % 6) / 0.7);
-    let beat: Beat;
-    if (stage) {
-      if (pose.shown <= 0) return;
-      beat = { fill: pose.shown, resolve: pose.shown, rays: 0.32 * pose.shown, ticks: 1, pulse: pose.pulse, sheen: sheen(STAGE_T.year[1] + 0.3) };
-    } else {
-      const up = seg(ft, [L + 0.3, L + 0.5]);
-      beat = {
-        fill: ease.out(seg(ft, [L + 0.05, L + 0.45])),
-        resolve: ease.out(seg(ft, [L + 0.12, L + 0.5])),
-        rays: up < 1 ? ease.out(up) : lerp(1, 0.32, ease.inOut(seg(ft, [L + 0.6, L + 1.5]))),
-        ticks: seg(ft, [L + 0.3, L + 0.95]),
-        pulse: pose.pulse < 0 ? -1 : seg(ft, [L + 0.3, L + 1.3]),
-        sheen: sheen(L + 0.65),
-      };
-    }
+    const reveal = st ? st.reveal : MANDALA_REVEAL;
+    const plate = this.plateOf(art, reveal);
+    const k = pose.r / pose.R;
+    const scale = this.s * k;
     c.save();
     if (pose.clip) {
       // a window it rises inside (the path is in frame units)
@@ -791,364 +780,172 @@ export class MidnightRenderer implements FilmRenderer {
       c.restore();
       c.clip();
     }
-    if (beat.fill > 0) this.drawPlate(c, art, plate, pose, beat, t);
-    if (!stage) {
-      const origin = sign.origin ?? st?.year ?? MANDALA_YEAR;
-      const poseAt = st ? (f: number) => st.badge(f) : (f: number) => scaleIn(C.x, C.y, f, LOGO_IN);
-      this.drawSparks(c, art, plate, sign, origin, poseAt, ft);
-    }
+    c.translate(this.X(pose.x), this.Y(pose.y));
+    if (pose.rot) c.rotate(pose.rot);
+    c.scale(scale, scale);
+    const cos = Math.cos(-pose.rot);
+    const sin = Math.sin(-pose.rot);
+    drawHolder({
+      c,
+      holder: reveal.holder,
+      px: scale,
+      art,
+      plate,
+      pose,
+      pal: this.pal,
+      tint: this.tint,
+      t,
+      ft,
+      land: reveal.land,
+      stage: this.mode === "stage",
+      local: (x, y) => {
+        const dx = (x - pose.x) / k;
+        const dy = (y - pose.y) / k;
+        return [dx * cos - dy * sin, dx * sin + dy * cos];
+      },
+    });
     c.restore();
   }
 
-  /** The plate for this logo in this style's room, worked out once. */
-  private plateOf(art: LogoArt, sign: Signature): Plate {
-    const known = this.plates.get(sign);
+  /** The plate for this logo in this film's room, worked out once. */
+  private plateOf(art: LogoArt, reveal: Reveal): Plate {
+    const known = this.plates.get(reveal);
     if (known && known.art === art) return known.plate;
-    const plate = plateFor(art.crop.w, art.crop.h, sign.room);
-    this.plates.set(sign, { art, plate });
+    const plate = plateFor(art.crop.w, art.crop.h, reveal.room);
+    this.plates.set(reveal, { art, plate });
     return plate;
   }
 
-  /**
-   * The plate, from the back: its glow, the crown of rays, the plate itself filling from
-   * its centre, the logo, the sheen, then the rim (a burnished line, engraved ticks that
-   * turn once a minute, a hairline) and the ring of light that breaks outward as it lands.
-   * Drawn in frame units about the plate's centre, turned and scaled with the pose.
-   */
-  private drawPlate(c: CanvasRenderingContext2D, art: LogoArt, plate: Plate, pose: BadgePose, beat: Beat, t: number) {
-    const s = this.s;
-    const k = pose.r / pose.R;
-    const pal = this.pal;
-    const cream = pose.tone === "cream";
-    const tone = cream ? CREAM : pose.tone === "warm" ? LANTERN_GLOW : pal.glow;
-    const line = cream ? CREAM : pal.line;
-    const u = plate.unit;
-    const { fill } = beat;
-    const shape = (grow = 0) => {
-      c.beginPath();
-      tracePlate(c, plate, grow);
+  /** How far a business's rosette is folded: shut over the 2027 like a bud, then open round the logo. */
+  private petals(t: number): { scale: number; turn: number; glow: number } {
+    if (this.mode === "stage" || this.faded || !this.business || !this.logo()) return { scale: 1, turn: 0, glow: 0 };
+    const shut = ease.inOut(seg(t, FOLD));
+    const open = seg(t, BLOOM);
+    return {
+      scale: open > 0 ? lerp(BUD, 1, ease.back(open)) : lerp(1, BUD, shut),
+      // a twelfth of a turn as it opens, like petals unfurling
+      turn: (Math.PI / 6) * ease.out(open),
+      glow: shut * (1 - ease.out(open)),
     };
-    c.save();
-    c.translate(this.X(pose.x), this.Y(pose.y));
-    if (pose.rot) c.rotate(pose.rot);
-    c.scale(s * k, s * k);
-
-    // the glow it sits in, shaped like the plate, breathing
-    c.globalCompositeOperation = "lighter";
-    const breathe = 0.85 + 0.15 * Math.sin(t * 1.3);
-    c.save();
-    c.scale(plate.hw + 0.9 * u, plate.hh + 0.9 * u);
-    const halo = c.createRadialGradient(0, 0, 0, 0, 0, 1);
-    halo.addColorStop(0.3, rgba(tone, 0.34 * fill * breathe));
-    halo.addColorStop(0.62, rgba(tone, 0.1 * fill * breathe));
-    halo.addColorStop(1, rgba(tone, 0));
-    c.fillStyle = halo;
-    c.fillRect(-1, -1, 2, 2);
-    c.restore();
-
-    // the crown: twelve rays, long and short, flaring as it lands, then resting at a third.
-    // They stop short of the words (WORDS_TOP), as the ring of light does.
-    const room = (WORDS_TOP - pose.y) / k;
-    if (beat.rays > 0.01) {
-      c.lineCap = "round";
-      c.lineWidth = 0.022 * u;
-      for (let j = 0; j < 12; j++) {
-        const a = -Math.PI / 2 + (j * Math.PI) / 6;
-        const r0 = plateReach(plate, a, (RIM.hair + 0.09) * u);
-        const cos = Math.cos(a);
-        const sin = Math.sin(a);
-        let r1 = r0 + (j % 2 ? 0.36 : 0.52) * u * (0.75 + 0.25 * beat.rays);
-        if (sin > 0.01) r1 = Math.min(r1, room / sin);
-        if (r1 - r0 < 0.15 * u) continue;
-        const g = c.createLinearGradient(cos * r0, sin * r0, cos * r1, sin * r1);
-        g.addColorStop(0, rgba(tone, 0.85 * beat.rays * fill));
-        g.addColorStop(1, rgba(tone, 0));
-        c.strokeStyle = g;
-        c.beginPath();
-        c.moveTo(cos * r0, sin * r0);
-        c.lineTo(cos * r1, sin * r1);
-        c.stroke();
-      }
-    }
-    c.globalCompositeOperation = "source-over";
-
-    if (pose.drop) {
-      // pressed on like a seal
-      c.save();
-      c.shadowColor = `rgba(0,0,0,${0.4 * fill})`;
-      c.shadowBlur = 42 * s * k;
-      c.shadowOffsetY = 18 * s * k;
-      c.globalAlpha = fill;
-      c.fillStyle = art.disc;
-      shape();
-      c.fill();
-      c.restore();
-    }
-
-    // the plate, filling from its centre, and the logo on it
-    c.save();
-    shape();
-    c.clip();
-    if (fill < 1) {
-      c.beginPath();
-      c.arc(0, 0, fill * Math.hypot(plate.hw, plate.hh) + 1, 0, Math.PI * 2);
-      c.clip();
-    }
-    const box = (pad: number) => [-plate.hw - pad, -plate.hh - pad, 2 * (plate.hw + pad), 2 * (plate.hh + pad)] as const;
-    c.fillStyle = art.disc;
-    if (art.ground) {
-      // a background that shades: the same shading, lined up with the logo's own top and foot
-      const { y, h } = plate.logo;
-      const fh = h * pose.lift;
-      const top = y - fh / 2 - (art.crop.y / art.crop.h) * fh;
-      const foot = top + (art.height / art.crop.h) * fh;
-      const g = c.createLinearGradient(0, top, 0, foot);
-      g.addColorStop(0, art.ground.top);
-      g.addColorStop(1, art.ground.bottom);
-      c.fillStyle = g;
-    }
-    c.fillRect(...box(2));
-    // enamel: a touch lighter at the top, a touch deeper at the foot
-    const enamel = c.createLinearGradient(0, -plate.hh, 0, plate.hh);
-    enamel.addColorStop(0, "rgba(255,255,255,0.10)");
-    enamel.addColorStop(0.5, "rgba(255,255,255,0)");
-    enamel.addColorStop(1, "rgba(0,0,0,0.10)");
-    // A logo on a background of its own is the plate's whole face: the plate is that colour, the
-    // logo's edges melt into it (its feathered face), and the enamel lies over both, so no box shows.
-    if (!art.solid) {
-      c.fillStyle = enamel;
-      c.fillRect(...box(2));
-    }
-    if (beat.resolve > 0) {
-      const { x, y, w, h } = plate.logo;
-      const lift = pose.lift;
-      c.globalAlpha = beat.resolve;
-      c.imageSmoothingEnabled = true;
-      c.imageSmoothingQuality = "high";
-      const { crop } = art;
-      if (art.face) c.drawImage(art.face, x - (w * lift) / 2, y - (h * lift) / 2, w * lift, h * lift);
-      else c.drawImage(art.image, crop.x, crop.y, crop.w, crop.h, x - (w * lift) / 2, y - (h * lift) / 2, w * lift, h * lift);
-      c.globalAlpha = 1;
-    }
-    if (art.solid) {
-      c.fillStyle = enamel;
-      c.fillRect(...box(2));
-    }
-    // the light it lands in, a warm wash giving way to the logo
-    const flash = fill * (1 - beat.resolve);
-    if (flash > 0.01) {
-      const R0 = Math.hypot(plate.hw, plate.hh);
-      const g = c.createRadialGradient(0, 0, 0, 0, 0, R0);
-      g.addColorStop(0, rgba(pal.white, 0.5 * flash));
-      g.addColorStop(0.6, rgba(tone, 0.35 * flash));
-      g.addColorStop(1, rgba(tone, 0.2 * flash));
-      c.fillStyle = g;
-      c.fillRect(...box(2));
-    }
-    // one sweep of light across it
-    if (beat.sheen > 0 && beat.sheen < 1) {
-      const reach = plate.hw + plate.hh;
-      const x = lerp(-reach, reach, ease.inOut(beat.sheen));
-      const band = 0.16 * u + 0.08 * plate.hw;
-      c.rotate((24 * Math.PI) / 180);
-      const g = c.createLinearGradient(x - band, 0, x + band, 0);
-      g.addColorStop(0, "rgba(255,255,255,0)");
-      g.addColorStop(0.5, "rgba(255,255,255,0.45)");
-      g.addColorStop(1, "rgba(255,255,255,0)");
-      c.fillStyle = g;
-      c.fillRect(x - band, -2 * reach, band * 2, 4 * reach);
-    }
-    c.restore();
-
-    // the rim: a burnished line, burnished champagne (or moonlight)
-    let ring: string | CanvasGradient;
-    if (cream) ring = rgba(CREAM, fill);
-    else {
-      ring = c.createLinearGradient(-plate.hw, -plate.hh, plate.hw, plate.hh);
-      ring.addColorStop(0, rgba(pal.white, fill));
-      ring.addColorStop(0.45, rgba(pal.glow, fill));
-      ring.addColorStop(1, rgba(pal.edge, fill));
-    }
-    c.save();
-    c.shadowColor = rgba(tone, 0.7 * fill);
-    c.shadowBlur = 18 * s * k;
-    c.strokeStyle = ring;
-    c.lineWidth = 0.03 * u;
-    shape(RIM.line * u);
-    c.stroke();
-    c.restore();
-    // engraved ticks, every fifth longer like a clock's, lit in one sweep, turning once a minute, a glint going round
-    const tickAt = RIM.ticks * u;
-    const count = Math.max(24, Math.round((platePerimeter(plate, tickAt) * 60) / (Math.PI * 2 * (u + tickAt))));
-    const glint = (t / 7) % 1;
-    c.lineWidth = 0.016 * u;
-    c.lineCap = "butt";
-    for (let j = 0; j < count; j++) {
-      const q = j / count;
-      const at = q + t / 60;
-      const lit = clamp01((beat.ticks * 1.25 - q) / 0.25);
-      const off = ((((at - glint) % 1) + 1.5) % 1) - 0.5;
-      const near = Math.max(0, 1 - Math.abs(off) * 8);
-      const p = platePoint(plate, at, tickAt);
-      const len = (j % 5 === 0 ? 0.045 : 0.028) * u;
-      c.strokeStyle = rgba(line, fill * (0.26 + 0.5 * lit + 0.24 * near));
-      c.beginPath();
-      c.moveTo(p.x - p.nx * len, p.y - p.ny * len);
-      c.lineTo(p.x + p.nx * len, p.y + p.ny * len);
-      c.stroke();
-    }
-    c.strokeStyle = rgba(line, 0.55 * fill);
-    c.lineWidth = 0.012 * u;
-    shape(RIM.hair * u);
-    c.stroke();
-
-    // one ring of light breaks outward as it lands (where there is room above the words)
-    const pulse = beat.pulse;
-    const far = Math.min(1.2 * u, room - plate.hh);
-    if (pulse > 0 && pulse < 1 && far > (RIM.hair + 0.15) * u) {
-      c.globalCompositeOperation = "lighter";
-      c.strokeStyle = rgba(tone, 0.6 * (1 - pulse));
-      c.lineWidth = Math.max(0.006 * u, 0.025 * u * (1 - pulse));
-      shape(lerp(RIM.hair * u, far, ease.out(pulse)));
-      c.stroke();
-    }
-    c.restore();
   }
 
   /**
-   * The year's sparks. Each breaks from a point of the year's figures and flies out, then
-   * home to its own point on the logo's edge, following the badge if it moves. It lands
-   * with a flash and holds there, so the logo is traced in light, until the logo itself
-   * shows. They land in order round the logo, in one sweep.
+   * A business's mandala: the hour ring fills with gold behind the bead, and the clock's two hands
+   * meet at twelve as midnight strikes (the minute hand three times round, the hour hand a quarter),
+   * then go as the petals fold.
    */
-  private drawSparks(
-    c: CanvasRenderingContext2D,
-    art: LogoArt,
-    plate: Plate,
-    sign: Signature,
-    origin: { x: number; y: number; size: number },
-    poseAt: (ft: number) => BadgePose,
-    ft: number,
-  ) {
-    const L = sign.land;
-    const pts = art.outline;
-    const n = pts.length;
-    if (ft < sign.from || !n) return;
-    const hold = 1 - ease.out(seg(ft, [L + 0.3, L + 0.8]));
-    if (hold <= 0) return;
+  private drawHands(c: CanvasRenderingContext2D, t: number) {
+    if (this.mode === "stage" || this.faded) return;
     const s = this.s;
-    const glyphs = this.yearGlyphs();
-    const sprite = this.sparkSprite();
-    const target = (i: number, f: number): [number, number] => {
-      const pose = poseAt(f);
-      const k = pose.r / pose.R;
-      const lx = (plate.logo.x + pts[i][0] * plate.logo.w * pose.lift) * k;
-      const ly = (plate.logo.y + pts[i][1] * plate.logo.h * pose.lift) * k;
-      const cos = Math.cos(pose.rot);
-      const sin = Math.sin(pose.rot);
-      return [pose.x + lx * cos - ly * sin, pose.y + lx * sin + ly * cos];
-    };
+    const cx = this.X(C.x);
+    const cy = this.Y(C.y);
+    const top = -Math.PI / 2;
     c.save();
     c.globalCompositeOperation = "lighter";
     c.lineCap = "round";
-    c.lineJoin = "round";
-    for (let i = 0; i < n; i++) {
-      const rnd = mulberry32(i * 7919 + this.data.seed * 31 + 11);
-      const [gx, gy] = glyphs[Math.floor(rnd() * glyphs.length) % glyphs.length];
-      const ox = origin.x + gx * origin.size;
-      const oy = origin.y + gy * origin.size;
-      const t0 = sign.from + 0.04 + 0.2 * rnd();
-      const t1 = L - 0.3 + 0.42 * (i / n) + 0.06 * rnd();
-      const fan = Math.atan2(gy * 2.2, gx) + (rnd() - 0.5) * 2.2;
-      const out = 280 + 300 * rnd();
-      if (ft < t0) continue;
-      // out from the year, fanned, a little towards home; never down among the words
-      const [fx, fy] = target(i, t1);
-      const cx = Math.min(1040, Math.max(40, lerp(ox + Math.cos(fan) * out, (ox + fx) / 2, 0.15)));
-      const cy = Math.min(1060, Math.max(40, lerp(oy + Math.sin(fan) * out, (oy + fy) / 2, 0.15)));
-      const at = (f: number): [number, number] => {
-        if (f >= t1) return target(i, f);
-        const e = 1 - Math.pow(1 - clamp01((f - t0) / (t1 - t0)), 2.2);
-        const [tx, ty] = target(i, f);
-        const a = (1 - e) * (1 - e);
-        const b = 2 * (1 - e) * e;
-        const d = e * e;
-        return [a * ox + b * cx + d * tx, a * oy + b * cy + d * ty];
-      };
-      const twinkle = 0.8 + 0.2 * Math.sin(ft * 11 + i * 1.7);
-      if (ft < t1 + 0.09) {
-        // its trail
-        c.beginPath();
-        for (let j = 0; j < 6; j++) {
-          const f = ft - j * 0.018;
-          if (f < t0) break;
-          const [x, y] = at(f);
-          if (j === 0) c.moveTo(this.X(x), this.Y(y));
-          else c.lineTo(this.X(x), this.Y(y));
-        }
-        c.strokeStyle = rgba(this.pal.glow, 0.5 * hold);
-        c.lineWidth = 2.6 * s;
-        c.stroke();
+    const run = t < MIDNIGHT ? beadTurn(t) : 1;
+    if (t >= T.count[0] && run > 0) {
+      const after = t < MIDNIGHT ? 1 : lerp(1, 0.4, ease.out(seg(t, [MIDNIGHT, MIDNIGHT + 1.4])));
+      c.beginPath();
+      c.arc(cx, cy, R.out * s, top, top + Math.PI * 2 * run);
+      c.strokeStyle = rgba(this.pal.glow, 0.12 * after);
+      c.lineWidth = 22 * s;
+      c.stroke();
+      c.strokeStyle = rgba(this.pal.glow, 0.55 * after);
+      c.lineWidth = 5 * s;
+      c.stroke();
+    }
+    const show = ease.out(seg(t, [T.count[0] - 0.6, T.count[0]])) * (1 - ease.out(seg(t, [FOLD[0], FOLD[1] - 0.1])));
+    if (show > 0) {
+      const u = ease.inOut(seg(t, [T.count[0] - 0.6, MIDNIGHT]));
+      const meet = Math.max(0, 1 - Math.abs(t - MIDNIGHT) / 0.45);
+      for (const [ang, r1, w] of [
+        [top + (Math.PI / 2) * (u - 1), 236, 5.2],
+        [top + Math.PI * 6 * (u - 1), 296, 3.4],
+      ] as const) {
+        const cos = Math.cos(ang);
+        const sin = Math.sin(ang);
+        this.glow(
+          c,
+          () => {
+            c.moveTo(cx + cos * 138 * s, cy + sin * 138 * s);
+            c.lineTo(cx + cos * r1 * s, cy + sin * r1 * s);
+          },
+          w * s,
+          show * (0.75 + 0.25 * meet),
+        );
+        this.head(c, cx + cos * r1 * s, cy + sin * r1 * s, s * (0.8 + 0.9 * meet), show);
       }
-      const [hx, hy] = at(ft);
-      const flash = ft >= t1 ? 1 - clamp01((ft - t1) / 0.22) : 0;
-      const r = (ft < t1 ? 12 : 9 + 14 * flash) * s;
-      c.globalAlpha = clamp01(hold * twinkle);
-      c.drawImage(sprite, this.X(hx) - r, this.Y(hy) - r, r * 2, r * 2);
-      c.globalAlpha = 1;
     }
     c.restore();
   }
 
-  /** Where the sparks start: points of the year's figures, in ems from where drawYear anchors it. */
-  private yearGlyphs(): ReadonlyArray<readonly [number, number]> {
-    if (this.glyphs) return this.glyphs;
-    const font = `600 100px ${FONT_DISPLAY}`;
-    const pts: Array<[number, number]> = [];
-    try {
-      const W = 320;
-      const H = 150;
-      const base = 115;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const g = canvas.getContext("2d", { willReadFrequently: true });
-      if (g) {
-        g.font = font;
-        g.textAlign = "center";
-        g.textBaseline = "alphabetic";
-        g.fillStyle = "#fff";
-        g.fillText("2027", W / 2, base);
-        const { data } = g.getImageData(0, 0, W, H);
-        for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (data[(y * W + x) * 4 + 3] > 140) pts.push([(x - W / 2) / 100, (y - base) / 100 + 0.34]);
-      }
-    } catch {
-      // no canvas to read: they start from the year's middle
+  /** A business's mandala once it has bloomed: a few golden motes circling slowly round the dial. */
+  private drawOrbitMotes(c: CanvasRenderingContext2D, t: number, tb: number) {
+    if (this.mode === "stage" || this.faded) return;
+    const appear = ease.out(seg(tb, [BLOOM[1] - 0.2, BLOOM[1] + 1]));
+    if (appear <= 0) return;
+    const s = this.s;
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 18; i++) {
+      const rnd = mulberry32(i * 5419 + 13);
+      const r = 236 + rnd() * 150;
+      const ang = rnd() * Math.PI * 2 + t * (0.05 + rnd() * 0.07);
+      const x = this.X(C.x + Math.cos(ang) * r);
+      const y = this.Y(C.y + Math.sin(ang) * r);
+      const size = (1.8 + rnd() * 2.4) * s;
+      const a = (0.35 + rnd() * 0.45) * (0.65 + 0.35 * Math.sin(t * (1 + rnd()) + i)) * appear;
+      const R0 = size * 4.5;
+      const g = c.createRadialGradient(x, y, 0, x, y, R0);
+      g.addColorStop(0, rgba(this.pal.white, a));
+      g.addColorStop(0.22, rgba(this.pal.glow, a * 0.6));
+      g.addColorStop(1, rgba(this.pal.glow, 0));
+      c.fillStyle = g;
+      c.fillRect(x - R0, y - R0, R0 * 2, R0 * 2);
     }
-    if (!pts.length) return [[0, 0]];
-    // kept once the display face has loaded (until then these are a stand-in's figures)
-    if (typeof document === "undefined" || !document.fonts || document.fonts.check(font)) this.glyphs = pts;
-    return pts;
+    c.restore();
   }
 
-  /** A spark's head: a white-hot core in the palette's light, drawn once per palette. */
-  private sparkSprite(): HTMLCanvasElement {
-    if (this.sprite?.style === this.palStyle) return this.sprite.canvas;
-    const N = 64;
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = N;
-    const g = canvas.getContext("2d");
-    if (g) {
-      const grad = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
-      grad.addColorStop(0, rgba(this.pal.white, 1));
-      grad.addColorStop(0.16, rgba(this.pal.white, 0.95));
-      grad.addColorStop(0.34, rgba(this.pal.glow, 0.42));
-      grad.addColorStop(1, rgba(this.pal.glow, 0));
-      g.fillStyle = grad;
-      g.fillRect(0, 0, N, N);
+  /** A business's Gift Unwrap after the lid comes off: curls of ribbon floating down, in the palette's colours. */
+  private drawCurls(c: CanvasRenderingContext2D, t: number) {
+    if (this.mode === "stage" || this.faded) return;
+    const s = this.s;
+    const colors = this.pal.confetti;
+    c.save();
+    c.lineCap = "round";
+    for (let i = 0; i < 26; i++) {
+      const birth = 6.7 + i * 0.16;
+      const age = t - birth;
+      if (age < 0) break;
+      const rnd = mulberry32(i * 3203 + this.data.seed);
+      const x0 = 60 + rnd() * 960;
+      const v = 70 + rnd() * 55;
+      const y = -40 + v * age;
+      if (y > 1110) continue;
+      const a = 0.9 * (1 - seg(y, [930, 1100])) * clamp01(age / 0.4);
+      if (a <= 0) continue;
+      const ph = rnd() * Math.PI * 2;
+      const x = x0 + (24 + rnd() * 30) * Math.sin((0.9 + rnd()) * age + ph);
+      const len = (16 + rnd() * 12) * s;
+      c.save();
+      c.translate(this.X(x), this.Y(y));
+      c.rotate(age * (1.2 + rnd() * 1.5) + ph);
+      c.strokeStyle = rgba(colors[i % colors.length], a);
+      c.lineWidth = Math.max(1.2, 4 * s);
+      // a ribbon's curl: a small spiral, turning as it falls
+      c.beginPath();
+      for (let j = 0; j <= 14; j++) {
+        const q = j / 14;
+        const ang = q * Math.PI * 2.6;
+        const r = len * (0.25 + 0.75 * q);
+        if (j === 0) c.moveTo(Math.cos(ang) * r * 0.55, Math.sin(ang) * r * 0.35 + q * len);
+        else c.lineTo(Math.cos(ang) * r * 0.55, Math.sin(ang) * r * 0.35 + q * len);
+      }
+      c.stroke();
+      c.restore();
     }
-    this.sprite = { style: this.palStyle, canvas };
-    return canvas;
+    c.restore();
   }
 
   /** Midnight: a ring of light breaks outward from the dial (or the style's centre), and the sky blinks gold. */
@@ -1303,7 +1100,8 @@ export class MidnightRenderer implements FilmRenderer {
   }
 
   private drawFireworks(c: CanvasRenderingContext2D, t: number) {
-    if (this.faded) return;
+    const from = this.fireworksFrom;
+    if (this.faded || from === null) return;
     c.save();
     c.globalCompositeOperation = "lighter";
     if (this.mode === "stage") {
@@ -1312,7 +1110,7 @@ export class MidnightRenderer implements FilmRenderer {
         for (const n of [k - 1, k]) if (n >= 0) this.drawBurst(c, this.colourBurst(idleBurst(n), n), t);
       }
     } else {
-      for (const b of this.bursts) this.drawBurst(c, b, t);
+      for (const b of this.bursts) if (b.at >= from) this.drawBurst(c, b, t);
     }
     c.restore();
   }
@@ -1877,6 +1675,7 @@ export class MidnightRenderer implements FilmRenderer {
       tint: this.tint,
       left: -this.ox / this.s - 40,
       right: (this.W - this.ox) / this.s + 40,
+      accent: this.pal.edge,
     };
     const scene = (paint: (p: Paint, ft: number) => void) => {
       c.save();
@@ -1995,17 +1794,23 @@ export class MidnightRenderer implements FilmRenderer {
     else {
       // the mandala steps back a little while the words have the stage
       const level = this.faded ? 0.18 : stage ? 1 : (1 - 0.3 * ease.out(seg(tb, [T.name[0], T.name[1] + 0.6]))) * (1 + 0.6 * strike);
-      this.drawMandala(c, t, b, level);
+      this.drawMandala(c, t, b, level, this.petals(tb));
       if (!this.faded) this.drawGlint(c, t, stage ? ease.out(seg(t, [STAGE_SETTLE, STAGE_SETTLE + 1])) * 0.7 : ease.out(seg(tb, [MIDNIGHT + 0.6, MIDNIGHT + 2])) * 0.6);
       this.drawJewels(c, tb, stage ? ease.out(seg(tb, STAGE_T.ticks)) : ease.out(seg(tb, T.ticks)));
       this.drawBead(c, tb);
+      if (this.business) this.drawHands(c, tb);
       this.drawYear(c, tb, b.year);
       this.drawBadge(c, this.badgePose(tb, tb), t, tb);
+      if (this.business) this.drawOrbitMotes(c, t, tb);
     }
-    this.drawChime(c, tb, st?.chime);
+    // A personal greeting's midnight: the chime ring, fireworks, champagne and confetti. A business's
+    // film keeps only what is its own: the Firework Crown's fireworks, the toast's bubbles, the gift's ribbon.
+    const look = filmStyleOf(this.data.look);
+    if (!this.business) this.drawChime(c, tb);
     this.drawFireworks(c, stage ? t : tb);
-    this.drawBubbles(c, tb);
-    this.drawConfetti(c, tb);
+    if (!this.business || look === "toast") this.drawBubbles(c, tb);
+    if (!this.business) this.drawConfetti(c, tb);
+    else if (look === "gift") this.drawCurls(c, tb);
     this.drawMotes(c, t);
     c.restore();
     this.drawEmbers(c, t);

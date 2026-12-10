@@ -130,7 +130,8 @@ export function GreetingPage({ id }: { id: string }) {
   // Compose the score ahead of time so "Play with music" starts instantly.
   useEffect(() => {
     if (!kit) return;
-    const idle = setTimeout(() => void kit.film.renderMusic().catch(() => undefined), 1500);
+    const data = load.kind === "ready" ? greetingScene(load.greeting) : undefined;
+    const idle = setTimeout(() => void kit.film.renderMusic(data).catch(() => undefined), 1500);
     return () => {
       clearTimeout(idle);
       musicRef.current?.close();
@@ -156,11 +157,12 @@ export function GreetingPage({ id }: { id: string }) {
       return;
     }
     if (!kit) return;
-    if (!musicRef.current) musicRef.current = new MusicPlayer(kit.film.renderMusic);
+    const data = load.kind === "ready" ? greetingScene(load.greeting) : undefined;
+    if (!musicRef.current) musicRef.current = new MusicPlayer(() => kit.film.renderMusic(data));
     musicRef.current.unlock(); // inside the tap, before any await
     setMusic("loading");
     try {
-      await kit.film.renderMusic();
+      await kit.film.renderMusic(data);
       setMusic("on");
       restart(true);
     } catch {

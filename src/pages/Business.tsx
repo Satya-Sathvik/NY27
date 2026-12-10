@@ -507,10 +507,13 @@ export default function Business({ team = false }: { team?: boolean }) {
   const [previewKey, setPreviewKey] = useState(0);
   const musicRef = useRef<MusicPlayer | null>(null);
   const [music, setMusic] = useState<"off" | "loading" | "on">("off");
+  // the score follows the film as it stands (a style without fireworks plays none)
+  const sceneRef = useRef(sceneData);
+  sceneRef.current = sceneData;
   // Compose the score ahead of time so "Play with music" starts at once; it stops when the preview is left.
   useEffect(() => {
     if (screen !== "preview") return;
-    const idle = setTimeout(() => void midnightFilm.renderMusic().catch(() => undefined), 1500);
+    const idle = setTimeout(() => void midnightFilm.renderMusic(sceneRef.current).catch(() => undefined), 1500);
     return () => {
       clearTimeout(idle);
       musicRef.current?.stop();
@@ -536,11 +539,11 @@ export default function Business({ team = false }: { team?: boolean }) {
       setMusic("off");
       return;
     }
-    if (!musicRef.current) musicRef.current = new MusicPlayer(midnightFilm.renderMusic);
+    if (!musicRef.current) musicRef.current = new MusicPlayer(() => midnightFilm.renderMusic(sceneRef.current));
     musicRef.current.unlock(); // inside the tap, before any await
     setMusic("loading");
     try {
-      await midnightFilm.renderMusic();
+      await midnightFilm.renderMusic(sceneRef.current);
       setMusic("on");
       setPreviewKey((k) => k + 1);
       void musicRef.current?.play(0);

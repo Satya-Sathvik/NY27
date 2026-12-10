@@ -6,6 +6,10 @@
  * drawn by the renderer at the pose a style gives it), and the name, the wish and the
  * sign-off follow exactly as in the mandala film.
  *
+ * Each film is its own (the user's request, 10 Dec 2026: they had looked alike, "sparky"):
+ * its own midnight moment, its own way of bringing the logo in and its own holder for it
+ * (Reveal, holders.ts), and its own sky after. Only the Firework Crown keeps fireworks.
+ *
  * Everything here is drawn in frame units (1080×1920): the renderer sets the canvas
  * transform first. Like the rest of the film, every function is a pure function of
  * the time and the greeting: `ft` is the film's clock (held at its end), `p.t` the
@@ -18,8 +22,8 @@ import type { PlateRoom } from "./plate.ts";
 
 type Span = readonly [number, number];
 
-/** A business's logo takes the year's place once midnight has struck. */
-export const LOGO_IN: Span = [6.9, 7.9];
+/** A business's logo takes the year's place once midnight has struck: every film has it in by the end of this. */
+export const LOGO_IN: Span = [6.6, 7.9];
 /** The badge's radius, in frame units: just inside the mandala's inner rings. */
 export const BADGE_R = 103;
 /** On the maker's stage a style rests as it is this many seconds into the film. */
@@ -65,31 +69,29 @@ export interface Paint {
   /** The canvas's left and right edges, in frame units, for things that run off the frame (a hill). */
   left: number;
   right: number;
+  /** The palette's second light (its edge): the aurora's green. Already the style's own colour. */
+  accent: Rgb;
 }
 
 export type BadgeTone = "gold" | "cream" | "warm";
 
 /**
- * The spark signature (the user's choice, 9 Dec 2026), the way a business's logo arrives:
- * 1. The year breaks into sparks.
- * 2. The sparks fly to points on the logo's own edges and trace it in light.
- * 3. The logo lands on a plate shaped to fit it (plate.ts).
- * 4. The rim lights, and one sweep of light crosses it.
- * The renderer draws it. A style says when, from where, and how much room the plate has.
+ * What a film sets the business's logo in (holders.ts draws them): every film its own.
+ * The logo sits on a plate shaped to fit it (plate.ts) inside the holder.
  */
-export interface Signature {
-  /** When the year breaks into sparks. */
-  from: number;
-  /** When the sparks have reached the logo's edges, and the plate starts to fill from its centre. */
+export type Holder = "medallion" | "bubble" | "doorway" | "neon" | "lantern" | "chart" | "crown" | "seal" | "tag" | "moon";
+
+/** How a business's logo arrives in a film. */
+export interface Reveal {
+  holder: Holder;
+  /** When the logo has arrived in its holder and shows. */
   land: number;
-  /** Where the sparks come from, if not the style's year: the calendar's own page. */
-  origin?: { x: number; y: number; size: number };
   /** The plate's room at the badge's place, at rest. */
   room: PlateRoom;
 }
 
-/** The mandala's signature: from the 2027 at the dial's heart, the plate within the hour ticks. */
-export const MANDALA_SIGN: Signature = { from: 6.6, land: 7.45, room: { size: 190, w: 290, h: 205 } };
+/** The mandala's: its petals fold over the 2027 and bloom open round a medallion within the hour ticks. */
+export const MANDALA_REVEAL: Reveal = { holder: "medallion", land: 7.0, room: { size: 190, w: 290, h: 205 } };
 
 /** Where the badge is, and how far in, at a moment of the film. */
 export interface BadgePose {
@@ -99,13 +101,11 @@ export interface BadgePose {
   r: number;
   /** The radius it settles at (the outward ring starts from it). */
   R: number;
-  /** How far it has appeared. The maker's stage uses it; in the film the spark signature times the plate. */
+  /** How far it has appeared. The maker's stage uses it; in the film the holder times the plate from Reveal.land. */
   shown: number;
   /** The logo's own lift inside the disc. */
   lift: number;
   rot: number;
-  /** The one outward ring's progress (0 to 1) on the maker's stage; -1 for no ring at all. In the film the signature times it. */
-  pulse: number;
   tone: BadgeTone;
   /** Pressed on like a seal: a shadow under the disc. */
   drop?: boolean;
@@ -122,15 +122,26 @@ export interface FilmStyle {
   yearOnTop?: boolean;
   /** With no logo: how far the year has become a silhouette against light behind it (0 to 1). */
   yearInk?: (ft: number) => number;
-  /** Where midnight's ring of light breaks from, and its first radius. */
-  chime: { x: number; y: number; r: number };
   /** The warmth on the sky behind the scene. */
   glow: { x: number; y: number; r: number };
   badge(ft: number): BadgePose;
-  /** How the logo is written in sparks, and the room its plate has. */
-  sign: Signature;
+  /** How the logo arrives, what holds it, and the room its plate has. */
+  reveal: Reveal;
+  /** The film's fireworks, from this time (only the Firework Crown has any). */
+  fireworksFrom?: number;
   back(p: Paint, ft: number): void;
   front?(p: Paint, ft: number): void;
+}
+
+/**
+ * When a film's fireworks start, or null for none: a personal greeting's from midnight, a
+ * business's only in a style that has them (the user's request, 10 Dec 2026). The score
+ * plays a burst's thump only where it is drawn.
+ */
+export function fireworksFrom(style: FilmStyleId, business: boolean): number | null {
+  const st = FILM_STYLE_SCENES[style];
+  if (st) return st.fireworksFrom ?? null;
+  return business ? null : 0;
 }
 
 // ——— Drawing helpers, in frame units ———
@@ -184,33 +195,6 @@ function arch(c: CanvasRenderingContext2D, x0: number, x1: number, top: number, 
   c.lineTo(x1, bottom);
 }
 
-/** A four-point star, `size` across. */
-function star4(p: Paint, x: number, y: number, size: number, rot: number, rgb: Rgb, a: number) {
-  if (size <= 0 || a <= 0) return;
-  const { c } = p;
-  const k = size / 40;
-  c.save();
-  c.translate(x, y);
-  c.rotate(rot);
-  c.scale(k, k);
-  c.translate(-20, -20);
-  c.beginPath();
-  c.moveTo(20, 0);
-  c.lineTo(23, 17);
-  c.lineTo(40, 20);
-  c.lineTo(23, 23);
-  c.lineTo(20, 40);
-  c.lineTo(17, 23);
-  c.lineTo(0, 20);
-  c.lineTo(17, 17);
-  c.closePath();
-  c.shadowColor = col(p, GOLD, 0.9 * a);
-  c.shadowBlur = 18 * p.s;
-  c.fillStyle = col(p, rgb, a);
-  c.fill();
-  c.restore();
-}
-
 /** The badge growing in where the year was: the mandala's own entrance. */
 export function scaleIn(x: number, y: number, ft: number, span: Span, tone: BadgeTone = "gold"): BadgePose {
   const appear = seg(ft, span);
@@ -222,7 +206,6 @@ export function scaleIn(x: number, y: number, ft: number, span: Span, tone: Badg
     shown: appear > 0 ? ease.out(clamp01(appear * 1.5)) : 0,
     lift: lerp(0.9, 1, ease.out(clamp01(appear * 1.2))),
     rot: 0,
-    pulse: seg(ft, [span[0] + 0.25, span[0] + 1.5]),
     tone,
   };
 }
@@ -299,13 +282,34 @@ function flute(p: Paint, px: number, ang: number, mirror: boolean, phase: number
   c.restore();
 }
 
+/** The puff of fizz where the glasses touch at midnight: each bubble's direction, speed, size and lift. */
+const FIZZ = Array.from({ length: 24 }, (_, i) => {
+  const r = mulberry32(i * 613 + 29);
+  return { ang: -Math.PI / 2 + (r() - 0.5) * 2.4, v: 90 + r() * 170, size: 2.2 + r() * 3.4, rise: 50 + r() * 110, delay: r() * 0.2, rgb: [CREAM, CHAMP, PALE][i % 3], ring: i % 3 === 1 };
+});
+/** Where the glasses touch. */
+const CLINK = { x: 540, y: 680 };
+
 const toast: FilmStyle = {
   year: { x: 540, y: 430, size: 88 },
-  yearOut: [6.55, 7.1],
-  chime: { x: 540, y: 686, r: 30 },
+  yearOut: [6.55, 7.0],
   glow: { x: 540, y: 600, r: 560 },
-  sign: { from: 6.6, land: 7.45, room: { size: 165, w: 300, h: 190 } },
-  badge: (ft) => scaleIn(540, 430, ft, LOGO_IN),
+  reveal: { holder: "bubble", land: 6.6, room: { size: 120, w: 175, h: 130 } },
+  // one bubble lifts out of the clink and grows as it rises to the year's place, the logo inside it
+  badge(ft) {
+    const a = seg(ft, [6.0, 7.4]);
+    const bob = -5 * Math.sin((ft - 7.4) * 1.3) * seg(ft, [7.4, 8.4]);
+    return {
+      x: 540 + 8 * Math.sin((ft - 6) * 4.5) * (1 - a),
+      y: lerp(CLINK.y - 10, 430, 1 - Math.pow(1 - a, 2.2)) + bob,
+      r: BADGE_R * lerp(0.1, 1, ease.out(a)),
+      R: BADGE_R,
+      shown: a > 0 ? 1 : 0,
+      lift: 1,
+      rot: 0,
+      tone: "gold",
+    };
+  },
   back(p, ft) {
     const { c } = p;
     const enter = ease.out(seg(ft, [0.45, 2.2]));
@@ -325,18 +329,29 @@ const toast: FilmStyle = {
     deg += 0.6 * Math.sin((p.t - 6) * 1.4) * seg(ft, [6, 7]);
     const lit = ease.out(seg(ft, [MIDNIGHT, 6.4]));
     const off = 450 * (1 - enter);
+    // after midnight a rosé haze hangs over the glasses
+    oval(p, 540, 560, 540, 320, CHAMP, 0.08 * ease.out(seg(ft, [MIDNIGHT, 7.4])));
     flute(q, 399 - off, rad(deg), false, 0, lit);
     flute(q, 681 + off, rad(deg), true, 0.5, lit);
-    // the clink: a flash, a ring, bubbles lifting off it
-    const fl = seg(ft, [5.58, 6.25]);
-    if (fl > 0 && fl < 1) star4(p, 540, 686, 120 * (fl < 0.2 ? 1.25 * ease.out(fl / 0.2) : 1.25 * (1 - ease.inOut((fl - 0.2) / 0.8))), rad(45 * fl), GOLD, 1);
-    const ring = seg(ft, [MIDNIGHT, 6.6]);
-    if (ring > 0 && ring < 1) {
-      c.strokeStyle = col(p, GOLD, 0.8 * (1 - ring));
-      c.lineWidth = 4.5;
+    // the clink: a puff of fizz where they touch, nothing but bubbles
+    c.lineWidth = 1.6;
+    for (const f of FIZZ) {
+      const age = ft - MIDNIGHT - f.delay;
+      if (age <= 0 || age >= 1.2) continue;
+      const k = age / 1.2;
+      const e = ease.out(k);
+      const a = 0.9 * (k < 0.1 ? k / 0.1 : 1 - (k - 0.1) / 0.9);
+      const x = CLINK.x + Math.cos(f.ang) * f.v * e;
+      const y = CLINK.y + Math.sin(f.ang) * f.v * e * 0.55 - f.rise * k;
       c.beginPath();
-      c.arc(540, 686, lerp(14, 170, ease.out(ring)), 0, Math.PI * 2);
-      c.stroke();
+      c.arc(x, y, f.size * (1 - 0.35 * k), 0, Math.PI * 2);
+      if (f.ring) {
+        c.strokeStyle = col(p, f.rgb, a);
+        c.stroke();
+      } else {
+        c.fillStyle = col(p, f.rgb, a);
+        c.fill();
+      }
     }
     for (const [dx0, dy0, size, rgb, drift, period, delay] of TOAST_BUBBLES) {
       const start = MIDNIGHT + 0.05 + delay;
@@ -355,16 +370,24 @@ const toast: FilmStyle = {
 const DOOR = { x0: 315, x1: 765, top: 406, bottom: 1090 };
 const doorsOpen = (ft: number) => ease.inOut(seg(ft, [6.45, 7.5]));
 const doorsIn = (ft: number) => ease.out(seg(ft, [0.45, 1.5]));
+/** Dust in the beam: where each mote starts (x, then a fraction of the climb), its size, speed and phase. */
+const DUST = Array.from({ length: 30 }, (_, i) => {
+  const r = mulberry32(i * 389 + 17);
+  return [340 + r() * 400, r(), 1.6 + r() * 2.4, 7 + r() * 11, r() * Math.PI * 2] as const;
+});
 
 const doors: FilmStyle = {
   year: { x: 540, y: 730, size: 88 },
   yearOut: [6.0, 6.45],
   yearOnTop: true,
   yearInk: (ft) => ease.inOut(seg(ft, [6.55, 7.3])),
-  chime: { x: 540, y: 730, r: 240 },
   glow: { x: 540, y: 712, r: 560 },
-  sign: { from: 6.05, land: 7.3, room: { size: 165, w: 212, h: 240 } },
-  badge: (ft) => scaleIn(540, 730, ft, LOGO_IN, "cream"),
+  // it stands in the doorway as the doors open, a silhouette against the light, then the light comes round to its face
+  reveal: { holder: "doorway", land: 6.7, room: { size: 165, w: 230, h: 250 } },
+  badge(ft) {
+    const a = seg(ft, [6.55, 7.7]);
+    return { x: 540, y: 730, r: BADGE_R * lerp(0.94, 1, ease.out(a)), R: BADGE_R, shown: ease.out(seg(ft, [6.55, 6.9])), lift: 1, rot: 0, tone: "cream" };
+  },
   back(p, ft) {
     const { c } = p;
     const appear = doorsIn(ft);
@@ -474,6 +497,22 @@ const doors: FilmStyle = {
       c.lineTo(250, 1150);
       c.closePath();
       c.fill();
+      // dust floating slowly in the beam, brightest at its heart
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      for (const [x0, y0, size, v, ph] of DUST) {
+        const climb = (y0 * 620 + p.t * v) % 620;
+        const y = 1080 - climb;
+        const x = x0 + 16 * Math.sin(p.t * 0.31 + ph) + 0.03 * climb * Math.sin(ph);
+        const heart = 1 - Math.min(1, Math.abs(x - 540) / 230);
+        const a = spill * (0.25 + 0.5 * heart) * (0.6 + 0.4 * Math.sin(p.t * 1.7 + ph)) * Math.min(1, climb / 60, (620 - climb) / 80);
+        if (a <= 0) continue;
+        c.fillStyle = col(p, PALE, a);
+        c.beginPath();
+        c.arc(x, y, size, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
     }
   },
 };
@@ -514,19 +553,58 @@ const TOWERS: readonly Tower[] = [
   },
   { x: 720, y: 712, w: 252, h: 384, cols: 3, padT: 39, padX: 30, gx: 30, gy: 30, top: [22, 31, 72], edge: 0.28, windows: [4, 1, 0, 6, 3, 5, 0, 7, 2, 5, 0, 4, 1, 6, 3] },
 ];
-const windowAt = (turn: number) => lerp(3.5, MIDNIGHT, (turn - 1) / 6);
+/** When a window lights before midnight (turns 1 to 7). */
+const windowAt = (turn: number) => lerp(3.5, 5.35, (turn - 1) / 6);
+/** Midnight: every window goes dark for a heartbeat, then the whole city lights at once. */
+const BLACKOUT: Span = [MIDNIGHT, MIDNIGHT + 0.34];
+function windowOn(turn: number, ft: number) {
+  if (ft < BLACKOUT[0]) return turn ? clamp01((ft - windowAt(turn)) / 0.12) : 0;
+  if (ft < BLACKOUT[1]) return turn ? 1 - clamp01((ft - BLACKOUT[0]) / 0.05) : 0;
+  return clamp01((ft - BLACKOUT[1]) / 0.05);
+}
+/** The searchlights behind the towers: where each stands, its phase and which way it leans. */
+const SEARCHLIGHTS: ReadonlyArray<readonly [number, number, number]> = [
+  [300, 0, 1],
+  [780, 2.1, -1],
+];
 
 const windows: FilmStyle = {
-  year: { x: 540, y: 334, size: 88 },
-  yearOut: [6.55, 7.1],
-  chime: { x: 540, y: 334, r: 70 },
+  year: { x: 540, y: 320, size: 88 },
+  yearOut: [6.15, 6.5],
   glow: { x: 540, y: 420, r: 520 },
-  sign: { from: 6.6, land: 7.45, room: { size: 160, w: 300, h: 180 } },
-  badge: (ft) => scaleIn(540, 334, ft, LOGO_IN),
+  // a neon sign on the tallest tower's roof traces itself, and the logo flickers on inside it
+  reveal: { holder: "neon", land: 7.2, room: { size: 130, w: 290, h: 110 } },
+  badge: (ft) => ({ x: 540, y: 300, r: BADGE_R, R: BADGE_R, shown: ft >= 6.4 ? 1 : 0, lift: 1, rot: 0, tone: "gold" }),
   back(p, ft) {
     const { c } = p;
     const rise = ease.out(seg(ft, [0.45, 1.6]));
     const q = faded(p, rise);
+    // the searchlights, sweeping slowly once the city is lit
+    const sweep = ease.out(seg(ft, [BLACKOUT[1], 7.4]));
+    if (sweep > 0) {
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      for (const [x, ph, lean] of SEARCHLIGHTS) {
+        const ang = rad(-90 + lean * 10 + 24 * Math.sin(p.t * 0.42 + ph));
+        const cos = Math.cos(ang);
+        const sin = Math.sin(ang);
+        const ex = x + cos * 1150;
+        const ey = GROUND + sin * 1150;
+        const g = c.createLinearGradient(x, GROUND, ex, ey);
+        g.addColorStop(0, col(p, PALE, 0.24 * sweep));
+        g.addColorStop(0.6, col(p, PALE, 0.07 * sweep));
+        g.addColorStop(1, col(p, PALE, 0));
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(x + sin * 10, GROUND - cos * 10);
+        c.lineTo(x - sin * 10, GROUND + cos * 10);
+        c.lineTo(ex - sin * 95, ey + cos * 95);
+        c.lineTo(ex + sin * 95, ey - cos * 95);
+        c.closePath();
+        c.fill();
+      }
+      c.restore();
+    }
     c.save();
     c.translate(0, 36 * (1 - rise));
     const lit: Array<[number, number, number]> = [];
@@ -547,16 +625,16 @@ const windows: FilmStyle = {
       tw.windows.forEach((turn, i) => {
         const x = tw.x + tw.padX + (i % tw.cols) * (42 + tw.gx);
         const y = tw.y + tw.padT + Math.floor(i / tw.cols) * (36 + tw.gy);
-        const on = turn ? clamp01((ft - windowAt(turn)) / 0.12) : 0;
+        const on = windowOn(turn, ft);
         c.fillStyle = col(q, turn ? [38, 48, 94] : [29, 37, 80], 1);
         c.fillRect(x, y, 42, 36);
         if (on > 0) lit.push([x, y, on]);
       });
     }
-    // the lit windows in one glowing pass; at midnight, all of them flare
-    const flare = 1 - seg(ft, [MIDNIGHT, 6.3]);
-    c.shadowColor = col(q, GOLD, 0.55 + 0.35 * flare * (ft >= MIDNIGHT ? 1 : 0));
-    c.shadowBlur = (12 + (ft >= MIDNIGHT ? 22 * flare : 0)) * p.s;
+    // the lit windows in one glowing pass; as the whole city comes on, all of them flare
+    const flare = ft >= BLACKOUT[1] ? 1 - seg(ft, [BLACKOUT[1], BLACKOUT[1] + 0.9]) : 0;
+    c.shadowColor = col(q, GOLD, 0.55 + 0.4 * flare);
+    c.shadowBlur = (12 + 26 * flare) * p.s;
     for (const [x, y, on] of lit) {
       c.fillStyle = col(q, GOLD, on);
       c.fillRect(x, y, 42, 36);
@@ -632,23 +710,13 @@ function lantern(p: Paint, x: number, bottom: number, w: number, bright: number)
 const lanterns: FilmStyle = {
   year: { x: 540, y: 670, size: 88 },
   yearOut: [6.4, 6.9],
-  chime: { x: 540, y: 670, r: 120 },
   glow: { x: 540, y: 660, r: 560 },
-  sign: { from: 6.45, land: 7.45, room: { size: 160, w: 280, h: 200 } },
+  // one great paper lantern rises from behind the hills into the year's place, the logo on its paper
+  reveal: { holder: "lantern", land: 6.9, room: { size: 140, w: 220, h: 160 } },
   badge(ft) {
-    const a = seg(ft, [6.7, 8.0]);
-    const bob = -8 * Math.sin((ft - 8.0) * 1.3) * seg(ft, [8.0, 8.7]);
-    return {
-      x: 540,
-      y: lerp(1000, 670, ease.back(a)) + bob,
-      r: BADGE_R * lerp(0.85, 1, ease.out(a)),
-      R: BADGE_R,
-      shown: ease.out(seg(ft, [6.7, 7.2])),
-      lift: 1,
-      rot: 0,
-      pulse: seg(ft, [7.8, 9.0]),
-      tone: "warm",
-    };
+    const a = seg(ft, [6.2, 7.9]);
+    const sway = rad(3.2) * Math.sin((ft - 6.2) * 1.5) * lerp(1, 0.45, seg(ft, [7.9, 11]));
+    return { x: 540, y: lerp(1080, 670, 1 - Math.pow(1 - a, 2.2)), r: BADGE_R, R: BADGE_R, shown: a > 0 ? 1 : 0, lift: 1, rot: sway, tone: "warm" };
   },
   back(p, ft) {
     const { c } = p;
@@ -658,23 +726,26 @@ const lanterns: FilmStyle = {
       [0.45, LANTERN_GLOW, 0.08 * warm],
       [1, LANTERN_GLOW, 0],
     ]);
+    // midnight: every flame swells at once
+    const swell = Math.sin(Math.PI * seg(ft, [5.4, 6.35]));
     const q = faded(p, ease.out(seg(ft, [0.45, 1.8])));
     c.save();
     c.beginPath();
     c.rect(p.left, 0, p.right - p.left, LANTERN_FROM - 8);
     c.clip();
+    // they drift up and grow smaller in the distance
     LANTERNS.forEach(([left, w, path, period, phase, dim], i) => {
       const k = loop(p.t, -phase, period);
       const dx = path === 0 ? (k < 0.5 ? lerp(0, 36, k * 2) : lerp(36, -12, (k - 0.5) * 2)) : k < 0.5 ? lerp(0, -30, k * 2) : lerp(-30, 18, (k - 0.5) * 2);
       const a = (k < 0.08 ? k / 0.08 : lerp(1, 0.15, (k - 0.08) / 0.92)) * (1 - seg(k, [0.86, 1]));
-      lantern(q, left * 3 + w * 1.5 + dx, LANTERN_FROM - 1020 * k, w * 3, a * (0.9 + 0.1 * Math.sin(p.t * 6 + i * 1.7)) * (dim ? 0.82 : 1));
+      lantern(q, left * 3 + w * 1.5 + dx, LANTERN_FROM - 1020 * k, w * 3 * lerp(1, 0.5, k) * (1 + 0.14 * swell), a * (0.9 + 0.1 * Math.sin(p.t * 6 + i * 1.7)) * (dim ? 0.82 : 1) * (1 + 0.7 * swell));
     });
-    // midnight lets a whole flight of them go
+    // and midnight lets a whole flight of them go
     MIDNIGHT_LANTERNS.forEach(([x, w], i) => {
       const start = MIDNIGHT + i * 0.22;
       const k = seg(ft, [start, start + 7.5]);
       if (k <= 0 || k >= 1) return;
-      lantern(p, x + 24 * Math.sin(k * 5 + i), LANTERN_FROM - 980 * k, w, clamp01(k / 0.06) * (1 - seg(k, [0.7, 1])) * (0.9 + 0.1 * Math.sin(p.t * 6 + i)));
+      lantern(p, x + 24 * Math.sin(k * 5 + i), LANTERN_FROM - 980 * k, w * lerp(1, 0.45, k), clamp01(k / 0.06) * (1 - seg(k, [0.7, 1])) * (0.9 + 0.1 * Math.sin(p.t * 6 + i)));
     });
     c.restore();
   },
@@ -731,15 +802,63 @@ const STARS: ReadonlyArray<readonly [number, number]> = [
   [249, 517],
   [414, 467],
 ];
-const SPOKES: ReadonlyArray<readonly [number, number, number, number]> = [
-  [666, 467, 615, 555],
-  [792, 685, 690, 685],
-  [666, 903, 615, 815],
-  [414, 903, 465, 815],
-  [288, 685, 390, 685],
-  [414, 467, 465, 555],
-];
 const STAR_C = { x: 540, y: 685 };
+/** The star chart's ring round the logo, inside the twelve stars. */
+const CHART_R = 212;
+
+/** An aurora: two ribbons waving across the top of the sky, brighter after midnight. */
+function aurora(p: Paint, ft: number) {
+  const { c } = p;
+  const a = 0.45 * ease.out(seg(ft, [0.45, 2.5])) + 0.55 * ease.out(seg(ft, [MIDNIGHT, 7.4]));
+  if (a <= 0) return;
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  for (const [y0, amp, ph, depth, rgb, k] of [
+    [330, 42, 0, 160, p.accent, 0.26],
+    [372, 30, 1.9, 120, CHAMP, 0.16],
+  ] as const) {
+    const wave = (x: number) => y0 + amp * Math.sin(x / 190 + p.t * 0.45 + ph) + 12 * Math.sin(x / 70 - p.t * 0.8 + ph);
+    c.beginPath();
+    c.moveTo(p.left, wave(p.left));
+    for (let x = p.left; x <= p.right; x += 24) c.lineTo(x, wave(x));
+    for (let x = p.right; x >= p.left; x -= 24) c.lineTo(x, wave(x) - depth - 20 * Math.sin(x / 120 + p.t * 0.3));
+    c.closePath();
+    const g = c.createLinearGradient(0, y0 + amp + 12, 0, y0 - amp - depth - 20);
+    g.addColorStop(0, col(p, rgb, 0));
+    g.addColorStop(0.12, col(p, rgb, k * a));
+    g.addColorStop(0.5, col(p, rgb, 0.35 * k * a));
+    g.addColorStop(1, col(p, rgb, 0));
+    c.fillStyle = g;
+    c.fill();
+  }
+  c.restore();
+}
+
+/** A shooting star from (x0, y0) to (x1, y1), `k` of the way across. */
+function shootingStar(p: Paint, k: number, x0: number, y0: number, x1: number, y1: number, tail: number, width: number) {
+  if (k <= 0 || k >= 1) return;
+  const { c } = p;
+  const hx = lerp(x0, x1, ease.out(k));
+  const hy = lerp(y0, y1, ease.out(k));
+  const d = Math.hypot(x1 - x0, y1 - y0);
+  const tx = hx - ((x1 - x0) / d) * tail;
+  const ty = hy - ((y1 - y0) / d) * tail;
+  const a = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
+  const g = c.createLinearGradient(hx, hy, tx, ty);
+  g.addColorStop(0, col(p, CREAM, a));
+  g.addColorStop(1, col(p, CREAM, 0));
+  c.strokeStyle = g;
+  c.lineWidth = width;
+  c.lineCap = "round";
+  c.beginPath();
+  c.moveTo(hx, hy);
+  c.lineTo(tx, ty);
+  c.stroke();
+  radial(p, hx, hy, width * 5, [
+    [0, PALE, a],
+    [1, PALE, 0],
+  ]);
+}
 const STAR_LEGS = STARS.map(([x, y], i) => {
   const [nx, ny] = STARS[(i + 1) % STARS.length];
   return Math.hypot(nx - x, ny - y);
@@ -749,13 +868,14 @@ const HOURS = hourTimes();
 
 const constellation: FilmStyle = {
   year: { x: STAR_C.x, y: STAR_C.y, size: 80 },
-  yearOut: [6.55, 7.1],
-  chime: { x: STAR_C.x, y: STAR_C.y, r: 150 },
+  yearOut: [6.2, 6.6],
   glow: { x: STAR_C.x, y: STAR_C.y, r: 520 },
-  sign: { from: 6.6, land: 7.45, room: { size: 170, w: 300, h: 200 } },
-  badge: (ft) => scaleIn(STAR_C.x, STAR_C.y, ft, LOGO_IN),
+  // stars come out on the logo's outline and are joined dot to dot, then the logo glows in
+  reveal: { holder: "chart", land: 7.25, room: { size: 160, w: 270, h: 185 } },
+  badge: (ft) => ({ x: STAR_C.x, y: STAR_C.y, r: BADGE_R, R: BADGE_R, shown: ft >= 6.25 ? 1 : 0, lift: 1, rot: 0, tone: "gold" }),
   back(p, ft) {
     const { c } = p;
+    aurora(p, ft);
     const after = ease.out(seg(ft, [MIDNIGHT, 7.0]));
     radial(p, STAR_C.x, STAR_C.y, 330, [
       [0, GOLD, 0.24 * after],
@@ -781,25 +901,29 @@ const constellation: FilmStyle = {
       c.lineWidth = 3;
       c.stroke();
     }
-    // at midnight: spokes in towards the year, and a ring round it
-    const spokes = ease.out(seg(ft, [MIDNIGHT, 6.3]));
-    if (spokes > 0) {
-      c.beginPath();
-      for (const [x, y, ix, iy] of SPOKES) {
-        c.moveTo(x, y);
-        c.lineTo(lerp(x, ix, spokes), lerp(y, iy, spokes));
-      }
-      c.strokeStyle = col(p, CHAMP, 0.42);
-      c.lineWidth = 2.7;
-      c.stroke();
-    }
-    const ring = ease.inOut(seg(ft, [5.75, 6.6]));
+    // once the logo is written: a star chart's ring round it, drawing itself, then slowly turning
+    const ring = p.logo ? ease.inOut(seg(ft, [7.0, 8.0])) : 0;
     if (ring > 0) {
+      c.save();
+      c.translate(STAR_C.x, STAR_C.y);
+      c.rotate(p.t * 0.035);
+      c.strokeStyle = col(p, CHAMP, 0.5);
+      c.lineWidth = 2.4;
+      c.setLineDash([16, 10]);
       c.beginPath();
-      c.arc(STAR_C.x, STAR_C.y, 150, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ring);
-      c.strokeStyle = col(p, CHAMP, 0.55);
-      c.lineWidth = 3;
+      c.arc(0, 0, CHART_R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ring);
       c.stroke();
+      c.setLineDash([]);
+      c.lineWidth = 2;
+      c.beginPath();
+      for (let i = 0; i < 36 * ring; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 18;
+        const r1 = CHART_R + (i % 9 === 0 ? 22 : i % 3 === 0 ? 14 : 8);
+        c.moveTo(Math.cos(a) * (CHART_R + 4), Math.sin(a) * (CHART_R + 4));
+        c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      }
+      c.stroke();
+      c.restore();
     }
     // the stars: they come out round the ring, then light hour by hour; twelve o'clock is midnight
     STARS.forEach(([x, y], i) => {
@@ -809,48 +933,21 @@ const constellation: FilmStyle = {
       const lit = clamp01((ft - at) / 0.12);
       const flare = lit > 0 ? Math.max(0, 1 - (ft - at) / 0.6) : 0;
       const big = i % 2 === 0;
-      const r = (big ? 9.6 : 6.9) * (1 + 0.35 * lit + 0.6 * flare);
+      const twinkle = 0.75 + 0.25 * Math.sin(p.t * 2.2 + i * 1.3);
+      const r = (big ? 9.6 : 6.9) * (1 + 0.35 * lit + 0.6 * flare) * (lit > 0 ? 0.92 + 0.08 * twinkle : 1);
       if (lit > 0)
         radial(p, x, y, 40 * (1 + flare), [
-          [0, GOLD, 0.45 * lit],
+          [0, GOLD, 0.45 * lit * (0.8 + 0.2 * twinkle)],
           [1, GOLD, 0],
         ]);
-      const twinkle = 0.75 + 0.25 * Math.sin(p.t * 2.2 + i * 1.3);
       c.fillStyle = lit > 0 ? col(p, mix(CREAM, p.tint(big ? GOLD : CREAM), lit), appear) : col(p, CREAM, 0.55 * appear * twinkle);
       c.beginPath();
       c.arc(x, y, r, 0, Math.PI * 2);
       c.fill();
     });
-    // a cross of light on the top and bottom stars
-    const cross = ease.out(seg(ft, [5.7, 6.3]));
-    if (cross > 0) {
-      c.beginPath();
-      for (const [x, y] of [STARS[0], STARS[6]]) {
-        c.moveTo(x, y - 27);
-        c.lineTo(x, y + 27);
-        c.moveTo(x - 27, y);
-        c.lineTo(x + 27, y);
-      }
-      c.strokeStyle = col(p, GOLD, 0.8 * cross);
-      c.lineWidth = 3;
-      c.stroke();
-    }
-    // a shooting star or two while the words settle
-    for (const t0 of [9.0, 12.6]) {
-      const k = seg(ft, [t0, t0 + 0.6]);
-      if (k <= 0 || k >= 1) continue;
-      const hx = 750 - 450 * k;
-      const hy = 250 + 240 * k;
-      const g = c.createLinearGradient(hx, hy, hx + 185, hy - 99);
-      g.addColorStop(0, col(p, CREAM, k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8));
-      g.addColorStop(1, col(p, CREAM, 0));
-      c.strokeStyle = g;
-      c.lineWidth = 4.5;
-      c.beginPath();
-      c.moveTo(hx, hy);
-      c.lineTo(hx + 185, hy - 99);
-      c.stroke();
-    }
+    // midnight: a shooting star across the whole sky; another, smaller, near the end
+    shootingStar(p, seg(ft, [MIDNIGHT, MIDNIGHT + 0.8]), 1010, 150, 90, 560, 300, 5);
+    shootingStar(p, seg(ft, [12.6, 13.2]), 760, 230, 330, 470, 185, 4);
   },
 };
 
@@ -862,10 +959,15 @@ const CROWN_BURST = 6.55;
 const crown: FilmStyle = {
   year: { x: CROWN.x, y: CROWN.y, size: 88 },
   yearOut: [6.0, 6.4],
-  chime: { x: CROWN.x, y: CROWN.y, r: 120 },
   glow: { x: CROWN.x, y: CROWN.y, r: 560 },
-  sign: { from: 6.05, land: 7.1, room: { size: 175, w: 280, h: 200 } },
-  badge: (ft) => scaleIn(CROWN.x, CROWN.y, ft, [6.6, 7.5]),
+  // the rocket's burst throws twelve embers, which settle as the jewels of a ring round the logo, a crown on top
+  reveal: { holder: "crown", land: 7.3, room: { size: 165, w: 270, h: 190 } },
+  // the only film with fireworks: ruby, emerald and gold, once the crown is set
+  fireworksFrom: 7.3,
+  badge(ft) {
+    const a = seg(ft, [CROWN_BURST, 7.7]);
+    return { x: CROWN.x, y: CROWN.y, r: BADGE_R * lerp(0.86, 1, ease.out(a)), R: BADGE_R, shown: a > 0 ? 1 : 0, lift: 1, rot: 0, tone: "gold" };
+  },
   back(p, ft) {
     const { c } = p;
     const { x, y } = CROWN;
@@ -900,7 +1002,7 @@ const crown: FilmStyle = {
           [1, GOLD, 0],
         ]);
     }
-    // the burst: a flash, sixteen streaks out to the crown's points
+    // the burst: a flash that lights the crown's points (its embers are the holder's, holders.ts)
     const fl = seg(ft, [CROWN_BURST, CROWN_BURST + 0.75]);
     if (fl > 0 && fl < 1) {
       const grow = fl < 0.13 ? lerp(0.2, 1, fl / 0.13) : lerp(1, 1.6, (fl - 0.13) / 0.87);
@@ -911,33 +1013,17 @@ const crown: FilmStyle = {
         [0.7, GOLD, 0],
       ]);
     }
-    const u = seg(ft, [CROWN_BURST + 0.03, CROWN_BURST + 0.9]);
-    const streak = 1 - seg(ft, [7.25, 7.6]);
-    c.lineCap = "round";
     for (let i = 0; i < 16; i++) {
       const ang = -Math.PI / 2 + (i * Math.PI) / 8;
       const cos = Math.cos(ang);
       const sin = Math.sin(ang);
-      if (u > 0 && streak > 0) {
-        const r = 336 * ease.out(u);
-        const len = 84 * (u < 0.7 ? lerp(0.2, 1, u / 0.7) : lerp(1, 0.4, (u - 0.7) / 0.3));
-        const g = c.createLinearGradient(x + cos * (r - len), y + sin * (r - len), x + cos * r, y + sin * r);
-        g.addColorStop(0, col(p, GOLD, 0));
-        g.addColorStop(1, col(p, GOLD, streak));
-        c.strokeStyle = g;
-        c.lineWidth = 6;
-        c.beginPath();
-        c.moveTo(x + cos * Math.max(0, r - len), y + sin * Math.max(0, r - len));
-        c.lineTo(x + cos * r, y + sin * r);
-        c.stroke();
-      }
       // the crown's points: dim from the start, lit by the burst
       const big = i % 2 === 0;
       const R0 = big ? 345 : 324;
       const px = x + cos * R0;
       const py = y + sin * R0;
       const dim = ease.out(clamp01((ft - (0.8 + i * 0.1)) / 0.4));
-      const lit = seg(ft, [7.2 + (i % 4) * 0.03, 7.45 + (i % 4) * 0.03]);
+      const lit = seg(ft, [6.7 + (i % 4) * 0.04, 6.95 + (i % 4) * 0.04]);
       const size = (big ? 7.5 : 5.25) * (lit <= 0 ? 1 : lit < 0.5 ? lerp(0.3, 1.4, lit * 2) : lerp(1.4, 1, (lit - 0.5) * 2));
       if (lit > 0) {
         const tw = 0.85 + 0.15 * Math.sin(p.t * 3 + i);
@@ -985,26 +1071,37 @@ function calendarPage(p: Paint, fill: Rgb, edge: number, label: string, year: st
   c.shadowBlur = 0;
 }
 
+/** Old pages drifting down like snow after midnight: where each falls from, its size, speed, sway and phase. */
+const OLD_PAGES = Array.from({ length: 14 }, (_, i) => {
+  const r = mulberry32(i * 1291 + 7);
+  return { x: 60 + r() * 960, size: 0.55 + r() * 0.5, v: 70 + r() * 60, sway: 20 + r() * 40, ph: r() * Math.PI * 2, delay: r() * 2.4, period: 9 + r() * 5 };
+});
+
+/** The torn page's edge along the binding, from `x0` across the page: a ragged line of little teeth. */
+function tornEdge(c: CanvasRenderingContext2D, x0: number, y: number, depth: number) {
+  c.moveTo(x0, y);
+  for (let x = x0, i = 0; x <= x0 + CAL.w; x += 17, i++) c.lineTo(x, y + (i % 2 ? depth : depth * 0.35) + ((i * 7) % 5));
+  c.lineTo(x0 + CAL.w, y);
+  c.closePath();
+}
+
 const calendar: FilmStyle = {
   year: null,
   yearOut: [6.55, 7.1],
-  chime: { x: 540, y: 760, r: 260 },
   glow: { x: 540, y: 715, r: 560 },
-  // the sparks lift off the new page's 2027 (its baseline at y 842, 162 px)
-  sign: { from: 6.45, land: 7.35, origin: { x: 540, y: 787, size: 162 }, room: { size: 128, w: 200, h: 108 } },
+  // a wax seal drops onto the new page's corner and presses the logo in
+  reveal: { holder: "seal", land: 7.25, room: { size: 128, w: 200, h: 108 } },
   badge(ft) {
-    const k = seg(ft, [6.9, 7.6]);
-    const first = ease.inOut(clamp01(k / 0.6));
-    const settle = ease.out(clamp01((k - 0.6) / 0.4));
+    const k = seg(ft, [6.75, 7.25]);
+    const press = seg(ft, [7.25, 7.5]);
     return {
       x: 768,
       y: 970,
-      r: BADGE_R * (k < 0.6 ? lerp(1.7, 0.94, first) : lerp(0.94, 1, settle)),
+      r: BADGE_R * (press > 0 ? lerp(0.95, 1, ease.out(press)) : lerp(1.75, 0.95, ease.in(k))),
       R: BADGE_R,
-      shown: k > 0 ? ease.out(clamp01(k / 0.6)) : 0,
+      shown: k > 0 ? ease.out(clamp01(k / 0.3)) : 0,
       lift: 1,
-      rot: rad(k < 0.6 ? lerp(-14, -4, first) : lerp(-4, 0, settle)),
-      pulse: seg(ft, [7.3, 8.1]),
+      rot: rad(lerp(-16, 0, ease.out(k))),
       tone: "gold",
       drop: true,
     };
@@ -1019,6 +1116,27 @@ const calendar: FilmStyle = {
       [0.45, GOLD, 0.05 * lit],
       [1, GOLD, 0],
     ]);
+    // the old year's pages, drifting down like snow behind the calendar
+    for (const [i, pg] of OLD_PAGES.entries()) {
+      const start = MIDNIGHT + 0.5 + pg.delay;
+      if (ft < start) continue;
+      const k = loop(p.t, start, pg.period);
+      const y = -60 + 1180 * k;
+      const a = 0.75 * clamp01((ft - start) / 0.6) * (1 - seg(y, [940, 1100]));
+      if (a <= 0) continue;
+      c.save();
+      c.translate(pg.x + pg.sway * Math.sin(p.t * 0.9 + pg.ph), y);
+      c.rotate(0.5 * Math.sin(p.t * 0.7 + pg.ph + i));
+      c.scale(pg.size * Math.cos(p.t * 1.3 + pg.ph), pg.size);
+      c.fillStyle = col(p, [26, 35, 79], a);
+      c.fillRect(-26, -32, 52, 64);
+      c.fillStyle = col(p, CHAMP, a * 0.8);
+      c.fillRect(-26, -32, 52, 9);
+      c.fillStyle = col(p, DIM, a * 0.5);
+      c.fillRect(-14, -6, 28, 5);
+      c.fillRect(-10, 6, 20, 4);
+      c.restore();
+    }
     oval(q, 540, 1051, 225, 21, [0, 0, 0], 0.45);
     c.save();
     c.translate(0, 30 * (1 - rise));
@@ -1027,18 +1145,28 @@ const calendar: FilmStyle = {
     c.translate(540, CAL.page);
     calendarPage(q, [20, 28, 66], 0.45, "1 JANUARY", "2027", CHAMP, lit);
     c.restore();
-    // on top: the last page of 2026, lifting a little as midnight nears, then flipping up and over
-    const tease = 10 * ease.out(seg(ft, [4.9, 5.2])) - 4 * ease.inOut(seg(ft, [5.2, 5.4]));
-    const phi = rad(lerp(tease, 178, ease.inOut(seg(ft, [MIDNIGHT, 6.3]))));
-    if (Math.cos(phi) > 0.01) {
+    // what the torn page leaves along the binding
+    if (ft >= MIDNIGHT) {
+      c.beginPath();
+      tornEdge(c, CAL.x0, CAL.page, 12);
+      c.fillStyle = col(q, [26, 35, 79], 1);
+      c.fill();
+    }
+    // on top: the last page of 2026, its corner lifting as midnight nears; at midnight it tears away and flutters off
+    const tear = seg(ft, [MIDNIGHT, 6.75]);
+    if (tear < 1) {
+      const e = ease.in(tear);
+      const tease = rad(2.5) * Math.sin(Math.PI * seg(ft, [4.9, 5.45]));
       c.save();
-      c.translate(540, CAL.page);
-      c.scale(1 + 0.1 * Math.sin(phi), Math.cos(phi));
+      c.globalAlpha = 1 - seg(tear, [0.65, 1]);
+      c.translate(540 + 700 * e + 40 * tear, CAL.page - 160 * Math.sin(Math.PI * Math.min(1, tear * 1.1)) + 80 * e);
+      c.rotate(tease + rad(lerp(0, 34, ease.out(tear)) + 9 * Math.sin(tear * 16) * tear));
+      c.scale(1 - 0.38 * Math.abs(Math.sin(tear * 10)) * tear, 1);
       calendarPage(q, [26, 35, 79], 0.35, "31 DECEMBER", "2026", DIM, 0);
-      if (phi > 0) {
-        c.fillStyle = col(q, [255, 255, 255], 0.08 * Math.sin(phi));
+      if (tear > 0) {
         c.beginPath();
-        rr(c, -CAL.w / 2, 0, CAL.w, CAL.h, [0, 0, 42, 42]);
+        tornEdge(c, -CAL.w / 2, 0, 12);
+        c.fillStyle = col(q, [255, 255, 255], 0.12);
         c.fill();
       }
       c.restore();
@@ -1058,17 +1186,6 @@ const calendar: FilmStyle = {
       c.fill();
     }
     c.restore();
-    // sparkles as the new page lights
-    const k = seg(ft, [6.2, 7.2]);
-    if (k > 0 && k < 1) {
-      const size = k < 0.36 ? ease.out(k / 0.36) : 1 - ease.in((k - 0.36) / 0.64);
-      for (const [x, y, w, rgb] of [
-        [216, 490, 48, GOLD],
-        [858, 484, 36, CREAM],
-        [213, 853, 30, GOLD],
-      ] as const)
-        star4(p, x, y, w * size, rad(60 * k), rgb, 1);
-    }
   },
 };
 
@@ -1091,20 +1208,20 @@ function wiggle(ft: number) {
 const gift: FilmStyle = {
   year: { x: 540, y: 520, size: 88 },
   yearOut: [6.0, 6.5],
-  chime: { x: 540, y: 520, r: 110 },
   glow: { x: 540, y: 700, r: 560 },
-  sign: { from: 6.05, land: 7.3, room: { size: 160, w: 290, h: 190 } },
+  // the logo rises out of the open box on an ivory gift tag, its ribbon still tied into the box, and swings to rest
+  reveal: { holder: "tag", land: 7.0, room: { size: 130, w: 230, h: 150 } },
   badge(ft) {
-    const a = seg(ft, [6.5, 7.6]);
+    const a = seg(ft, [6.45, 7.5]);
+    const swing = ft > 7.2 ? rad(10) * Math.sin((ft - 7.2) * 4.4) * Math.exp(-(ft - 7.2) * 1.15) : 0;
     return {
       x: 540,
-      y: lerp(880, 520, ease.back(a)),
+      y: lerp(900, 545, ease.back(a)),
       r: BADGE_R * lerp(0.5, 1, ease.out(a)),
       R: BADGE_R,
-      shown: ease.out(seg(ft, [6.5, 6.8])),
+      shown: ease.out(seg(ft, [6.45, 6.75])),
       lift: 1,
-      rot: 0,
-      pulse: seg(ft, [7.5, 8.7]),
+      rot: swing,
       tone: "gold",
     };
   },
@@ -1127,23 +1244,6 @@ const gift: FilmStyle = {
       c.closePath();
       c.fill();
       oval(p, 540, 847, 210, 39, PALE, 0.75 * beam);
-    }
-    // glitter lifting out of it
-    for (const [dx0, size, rgb, drift, period, delay] of [
-      [-30, 3, GOLD, -18, 2.4, 0.4],
-      [-12, 2.5, CREAM, -6, 2.1, 1.2],
-      [6, 3, GOLD, 8, 2.6, 1.9],
-      [24, 2.5, CHAMP, 20, 2.2, 0.8],
-      [40, 2, CREAM, 26, 2.5, 1.5],
-      [-44, 2, CHAMP, -26, 2.3, 2.0],
-    ] as const) {
-      const start = 6.6 + delay * 0.5;
-      if (ft < start) continue;
-      const k = loop(p.t, start, period);
-      c.fillStyle = col(p, rgb, k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85);
-      c.beginPath();
-      c.arc(540 + dx0 * 3 + drift * 3 * k, 838 - 360 * k, size * 1.5, 0, Math.PI * 2);
-      c.fill();
     }
   },
   front(p, ft) {
@@ -1228,39 +1328,51 @@ const MOON_STARS = Array.from({ length: 14 }, (_, i) => {
   const r = mulberry32(i * 977 + 31);
   return [300 + r() * 480, 330 + r() * 720, r() < 0.3 ? 3 : 2, r() * Math.PI * 2] as const;
 });
+/** The water in the window's foot, which the moon rises out of. */
+const WATER = 962;
 const moonWindow = (c: CanvasRenderingContext2D) => arch(c, WIN.x0, WIN.x1, WIN.top, WIN.bottom);
+/** The window above the water: the moon is never drawn below it. */
+const moonSky = (c: CanvasRenderingContext2D) => {
+  arch(c, WIN.x0, WIN.x1, WIN.top, WATER);
+  c.closePath();
+};
+/** Until midnight, two banks of cloud across the window; at midnight they part. */
+const CLOUD_BANKS: ReadonlyArray<readonly [number, number, number]> = [
+  // y, half-width, how far apart they start
+  [560, 230, 90],
+  [720, 260, 140],
+];
 
 const moon: FilmStyle = {
   year: { x: 540, y: 580, size: 88 },
   yearOut: [6.0, 6.5],
-  chime: { x: 540, y: 580, r: 150 },
   glow: { x: 540, y: 640, r: 560 },
-  sign: { from: 6.05, land: 7.6, room: { size: 170, w: 225, h: 210 } },
+  // the moon rises out of the water in the window and waxes to full, the logo on its face
+  reveal: { holder: "moon", land: 6.9, room: { size: 130, w: 165, h: 160 } },
   badge(ft) {
-    const a = seg(ft, [6.3, 8.1]);
-    const bob = -6 * Math.sin((ft - 8.1) * 1.2) * seg(ft, [8.1, 8.8]);
+    const a = seg(ft, [6.2, 8.0]);
     return {
       x: 540,
-      y: lerp(1210, 580, 1 - Math.pow(1 - a, 2.4)) + bob,
+      y: lerp(1080, 580, 1 - Math.pow(1 - a, 2.4)),
       r: BADGE_R,
       R: BADGE_R,
       shown: a > 0 ? 1 : 0,
       lift: 1,
       rot: 0,
-      pulse: -1,
       tone: "cream",
-      clip: moonWindow,
+      clip: moonSky,
     };
   },
   back(p, ft) {
     const { c } = p;
     const q = faded(p, ease.out(seg(ft, [0.45, 1.6])));
-    const night = ease.out(seg(ft, [6.3, 7.8]));
+    const pose = moon.badge(ft);
+    const risen = p.logo ? pose.shown * ease.out(seg(ft, [6.4, 8.0])) : 0;
     radial(p, 540, 590, 520, [
-      [0, CREAM, 0.07 * night],
+      [0, CREAM, 0.07 * risen],
       [1, CREAM, 0],
     ]);
-    // the glass: a lighter night, a few stars, clouds drifting across
+    // the glass: a lighter night, a few stars, clouds
     c.save();
     c.beginPath();
     moonWindow(c);
@@ -1273,24 +1385,58 @@ const moon: FilmStyle = {
     c.fillStyle = g;
     c.fillRect(WIN.x0, WIN.top, WIN.x1 - WIN.x0, WIN.bottom - WIN.top);
     MOON_STARS.forEach(([x, y, r, ph]) => {
+      if (y > WATER - 10) return;
       c.fillStyle = col(q, CREAM, 0.45 + 0.4 * Math.sin(p.t * 1.8 + ph));
       c.fillRect(x - r / 2, y - r / 2, r, r);
     });
-    if (p.logo) {
-      const pose = moon.badge(ft);
-      if (pose.shown > 0)
-        radial(q, pose.x, pose.y, 300, [
-          [0, CREAM, 0.32],
-          [0.38, CREAM, 0.1],
-          [0.68, CREAM, 0],
-        ]);
+    // midnight: the banks of cloud drift apart
+    const part = ease.inOut(seg(ft, [MIDNIGHT, 6.9]));
+    for (const [y, w, gap] of CLOUD_BANKS) {
+      for (const side of [-1, 1]) {
+        const x = 540 + side * (gap + w * 0.55 + 330 * part);
+        oval(q, x, y, w, 48, PALE, 0.16 * (1 - 0.5 * part));
+        oval(q, x - side * 60, y + 26, w * 0.7, 30, PALE, 0.1 * (1 - 0.5 * part));
+      }
     }
+    // then thin clouds drift past
+    const drift = ease.out(seg(ft, [7.4, 8.6]));
     for (const [period, delay, y, w, a] of [
       [9, 3, 691, 390, 0.2],
       [12, 8, 835, 480, 0.16],
     ] as const) {
       const k = loop(p.t, -delay, period);
-      oval(q, lerp(WIN.x0 - w / 2, WIN.x1 + w / 2, k), y, w / 2, 33, DIM, a);
+      oval(q, lerp(WIN.x0 - w / 2, WIN.x1 + w / 2, k), y, w / 2, 33, DIM, a * drift);
+    }
+    // the water: darker, a fine line at its edge, ripples, and the moon's light shimmering in it
+    const water = c.createLinearGradient(0, WATER, 0, WIN.bottom);
+    water.addColorStop(0, col(q, [12, 20, 56], 1));
+    water.addColorStop(1, col(q, [8, 14, 40], 1));
+    c.fillStyle = water;
+    c.fillRect(WIN.x0, WATER, WIN.x1 - WIN.x0, WIN.bottom - WATER);
+    c.fillStyle = col(q, CHAMP, 0.3);
+    c.fillRect(WIN.x0, WATER - 1, WIN.x1 - WIN.x0, 2);
+    c.lineCap = "round";
+    for (let j = 0; j < 9; j++) {
+      const y = WATER + 10 + j * 13;
+      const shift = ((j * 53 + p.t * (8 + j)) % 300) - 150;
+      c.strokeStyle = col(q, CREAM, 0.07);
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(WIN.x0 + 40 + ((shift + 300) % 300), y);
+      c.lineTo(WIN.x0 + 110 + ((shift + 300) % 300), y);
+      c.moveTo(WIN.x1 - 160 - ((shift + 300) % 300) * 0.6, y + 5);
+      c.lineTo(WIN.x1 - 100 - ((shift + 300) % 300) * 0.6, y + 5);
+      c.stroke();
+      if (risen > 0) {
+        const w = (46 + j * 9) * (0.6 + 0.4 * Math.sin(p.t * 2.1 + j * 1.3));
+        const sway = 6 * Math.sin(p.t * 1.4 + j);
+        c.strokeStyle = col(q, PALE, risen * 0.62 * (1 - j / 11));
+        c.lineWidth = 4;
+        c.beginPath();
+        c.moveTo(540 - w / 2 + sway, y);
+        c.lineTo(540 + w / 2 + sway, y);
+        c.stroke();
+      }
     }
     c.restore();
     // the frame
@@ -1306,18 +1452,6 @@ const moon: FilmStyle = {
     c.stroke();
     c.fillStyle = col(q, CHAMP, 1);
     c.fillRect(WIN.x0 - 36, WIN.bottom - 2, WIN.x1 - WIN.x0 + 72, 4.5);
-  },
-  front(p, ft) {
-    const { c } = p;
-    const q = faded(p, ease.out(seg(ft, [0.45, 1.6])));
-    // the transom and the mullion below it, which the moon rises behind
-    c.fillStyle = col(q, [12, 18, 48], 1);
-    c.fillRect(WIN.x0, 877, WIN.x1 - WIN.x0, 9);
-    c.fillRect(534, 886, 9, WIN.bottom - 886);
-    c.fillStyle = col(q, CHAMP, 0.35);
-    c.fillRect(WIN.x0, 877, WIN.x1 - WIN.x0, 3);
-    c.fillStyle = col(q, CHAMP, 0.25);
-    c.fillRect(534, 886, 3, WIN.bottom - 886);
   },
 };
 
